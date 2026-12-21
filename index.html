@@ -301,6 +301,29 @@ details.buy[open] summary::after{content:"－"}
   .rcp-note{font-size:10.5px;color:var(--sub);margin-top:10px;line-height:1.6}
   .rcp-f{padding:12px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#FFFDF8}
   .rcp-f .btn{width:100%}
+  .buy-wrap{position:absolute;inset:0;background:var(--bg);z-index:65;display:none;flex-direction:column}
+  .buy-wrap.on{display:flex}
+  .buy-sheet{flex:1;display:flex;flex-direction:column;min-height:0}
+  .buy-top{padding:18px 18px 10px;border-bottom:1px solid var(--line);background:#FFFDF8}
+  .buy-t{font-family:"Noto Serif SC",serif;font-size:19px;font-weight:900;display:flex;align-items:center}
+  .buy-t .lib-close{margin-left:auto}
+  .buy-s{font-size:11px;color:var(--sub);margin-top:6px;line-height:1.6}
+  .buy-body{flex:1;overflow-y:auto;padding:14px 18px 20px}
+  .buy-g2{margin-bottom:16px}
+  .buy-g2 h5{font-size:11px;color:var(--gold);letter-spacing:.1em;margin:0 0 8px;display:flex;align-items:center;gap:6px}
+  .buy-g2 h5 span{font-size:9.5px;color:var(--sub);letter-spacing:0;font-weight:400}
+  .buy-row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#fff;border:1px solid var(--line);
+    border-radius:10px;margin-bottom:6px;cursor:pointer;transition:.15s}
+  .buy-row .bk{width:16px;height:16px;border-radius:5px;border:1.4px solid #DCC9AE;flex:0 0 auto;position:relative}
+  .buy-row b{font-size:13px;font-weight:500}
+  .buy-row i{font-style:normal;font-size:12px;color:var(--brand);margin-left:auto;font-weight:700}
+  .buy-row.done{background:#F6F2EA;border-color:#EDE4D6}
+  .buy-row.done b,.buy-row.done i{text-decoration:line-through;color:#B6A797}
+  .buy-row.done .bk{background:var(--brand);border-color:var(--brand)}
+  .buy-row.done .bk::after{content:"✓";position:absolute;inset:0;color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center}
+  .buy-f{padding:12px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);
+    background:#FFFDF8;display:flex;gap:10px}
+  .buy-f .btn{flex:1}
 </style>
 </head>
 <body>
@@ -315,6 +338,7 @@ details.buy[open] summary::after{content:"－"}
   <div class="body" id="view"></div>
   <div class="foot" id="foot"></div>
   <div class="sheet-wrap" id="sheetWrap"><div class="sheet" id="sheet"></div></div>
+  <div class="buy-wrap" id="buyWrap"><div class="buy-sheet" id="buySheet"></div></div>
   <div class="rcp-wrap" id="rcpWrap"><div class="rcp" id="rcp"></div></div>
   <div class="lib-wrap" id="libWrap">
     <div class="lib-top">
@@ -670,7 +694,7 @@ const state = {
   elder:false, child:false, vegan:false, halal:false, light:false,
   cold:0, hot:0, quota:{meat:0,half:0,veg:0},
   avoid:{}, flavors:[], cuisine:"不限",
-  menu:{cold:[],hot:[]}, locked:[], extras:[], note:"", avoidMore:false
+  menu:{cold:[],hot:[]}, locked:[], extras:[], note:"", avoidMore:false, bought:{}
 };
 
 /* 食材分组的粗判（用于去重与采购归类） */
@@ -1036,6 +1060,8 @@ const view = document.getElementById("view");
 const foot = document.getElementById("foot");
 const bars = document.getElementById("bars");
 const back = document.getElementById("back");
+const buyWrap = document.getElementById("buyWrap");
+const buySheet = document.getElementById("buySheet");
 const rcpWrap = document.getElementById("rcpWrap");
 const rcp = document.getElementById("rcp");
 const libWrap = document.getElementById("libWrap");
@@ -1350,7 +1376,7 @@ function render(){
           </div>`).join("")}
         <div class="warn small">请酌情添加：这几样没算进菜量，主食够吃、汤一锅、甜品一份就停，点多了容易剩。</div>` : ""}
 
-        <div class="sec-h"><b>采购清单</b><em>按 ${s.people} 人换算</em></div>
+        <div class="sec-h"><b>采购清单</b><em>按 ${s.people} 人换算 · <span style="color:var(--brand)" data-act="openBuy">买菜模式 ›</span></em></div>
         <details class="buy" open>
           <summary>${buy.length} 种食材 · 已含约 10% 余量</summary>
           ${groups.map(g => `
@@ -1513,6 +1539,10 @@ document.addEventListener("click", e => {
   else if (act === "avoid") { cycleAvoid(v); cleanExtras(); render(); }
   else if (act === "avoidClear"){ state.avoid = {}; cleanExtras(); render(); }
   else if (act === "avoidMore"){ state.avoidMore = !state.avoidMore; render(); }
+  else if (act === "openBuy"){ openBuy(); }
+  else if (act === "closeBuy"){ closeBuy(); }
+  else if (act === "buyTick"){ const k = el.dataset.k; state.bought[k] = !state.bought[k]; renderBuy(); }
+  else if (act === "copyBuy"){ copyBuy(); }
   else if (act === "recipe"){ openRecipe(el.dataset.n); }
   else if (act === "closeRcp"){ closeRecipe(); }
   else if (act === "lockRcp"){ toggleLock(el.dataset.n); openRecipe(el.dataset.n); }
@@ -1601,6 +1631,86 @@ function openSwap(group, name){
   sheetWrap.classList.add("on");
 }
 function closeSheet(){ sheetWrap.classList.remove("on"); }
+
+/* =========================================================
+   买菜模式：按超市动线合并购物清单
+   ========================================================= */
+function condiments(all){
+  const out = [];
+  const add = (...xs) => xs.forEach(x => { if (!out.includes(x)) out.push(x); });
+  all.forEach(d => {
+    const fl = (d.f || []).join("");
+    if (/红烧|酱香/.test(fl)) add("生抽", "老抽", "冰糖");
+    if (/香辣|麻辣/.test(fl) || (d.al || []).includes("spicy")) add("干辣椒", "花椒");
+    if (/酸辣|酸甜/.test(fl)) add("香醋", "白糖");
+    if (d.cg === "蒸") add("蒸鱼豉油");
+    if (d.cg === "拌") add("香油", "香醋");
+    if (d.cg === "炖" || d.cg === "焖") add("料酒", "姜");
+    if (d.cg === "卤") add("八角", "桂皮", "香叶");
+    if (d.cg === "炸") add("淀粉");
+    if (/咖喱/.test(d.n)) add("咖喱块");
+  });
+  return out;
+}
+function marketGroups(){
+  const all = state.menu.cold.concat(state.menu.hot);
+  const buy = buyList(all);
+  const groups = ["meat", "fish", "egg", "veg"]
+    .map(g => ({ g, name: G_NAME[g], items: buy.filter(b => b.g === g).map(b => ({ n: b.n, txt: b.txt })) }))
+    .filter(x => x.items.length);
+  const ext = state.extras.map(extraById).filter(Boolean);
+  if (ext.length) groups.push({ g: "extra", name: "主食 · 汤 · 甜品", items: ext.map(d => ({ n: d.n, txt: extraQtyText(d) })) });
+  const totalG = buy.filter(b => b.u === "g").reduce((a, b) => a + b.v, 0);
+  return { groups, totalG, all, count: buy.length + ext.length };
+}
+function openBuy(){
+  state.bought = {};
+  renderBuy();
+  buyWrap.classList.add("on");
+  buySheet.querySelector(".buy-body").scrollTop = 0;
+}
+function closeBuy(){ buyWrap.classList.remove("on"); }
+function renderBuy(){
+  const { groups, totalG, all, count } = marketGroups();
+  const cond = condiments(all);
+  const got = Object.keys(state.bought).filter(k => state.bought[k]).length;
+  buySheet.innerHTML = `
+    <div class="buy-top">
+      <div class="buy-t">照这桌买菜<span class="lib-close" data-act="closeBuy">✕</span></div>
+      <div class="buy-s">${state.people} 人 · ${state.menu.cold.length + state.menu.hot.length} 道菜 · ${count} 样${totalG >= 1000 ? ` · 约 ${(totalG / 1000).toFixed(1)} kg` : ""}${got ? ` · <b style="color:var(--brand)">已买 ${got}/${count}</b>` : ""}<br>按超市动线排：肉禽 → 水产 → 蛋豆 → 蔬菜 → 主食汤品；买一样点一下划掉。</div>
+    </div>
+    <div class="buy-body">
+      ${groups.map(gp => `
+        <div class="buy-g2">
+          <h5>${gp.name}<span>${gp.items.length} 样</span></h5>
+          ${gp.items.map(it => `
+            <div class="buy-row ${state.bought[it.n] ? "done" : ""}" data-act="buyTick" data-k="${it.n}">
+              <div class="bk"></div><b>${it.n}</b><i>${it.txt}</i>
+            </div>`).join("")}
+        </div>`).join("")}
+      <div class="buy-g2">
+        <h5>调料<span>家里没有再买</span></h5>
+        <div class="buy-row" style="cursor:default">
+          <b style="font-size:12px;line-height:1.8;font-weight:400;color:#5A4C41">基础：盐、食用油、生抽、料酒${cond.length ? "；" + cond.join("、") : ""}</b>
+        </div>
+      </div>
+    </div>
+    <div class="buy-f">
+      <button class="btn ghost" data-act="closeBuy">收起</button>
+      <button class="btn" data-act="copyBuy">复制清单</button>
+    </div>`;
+}
+function copyBuy(){
+  const { groups } = marketGroups();
+  let txt = `【买菜清单 · ${state.people}人 ${state.menu.cold.length + state.menu.hot.length}道菜】\n`;
+  groups.forEach(gp => {
+    txt += `\n${gp.name}：` + gp.items.map(it => it.n + " " + it.txt).join("、");
+  });
+  txt += "\n\n调料：盐、食用油、生抽、料酒" + (condiments(state.menu.cold.concat(state.menu.hot)).length ? "、" + condiments(state.menu.cold.concat(state.menu.hot)).join("、") : "");
+  const done = () => toast("清单已复制，去菜市场吧");
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt));
+  else fallbackCopy(txt);
+}
 
 /* =========================================================
    菜谱弹层
