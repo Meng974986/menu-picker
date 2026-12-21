@@ -411,16 +411,16 @@ const AVOIDS = [
   {k:"soy",l:"豆制品",d:"",g:"common"},
   {k:"egg",l:"蛋类",d:"",g:"common"},
   {k:"nocold",l:"不吃凉菜",d:"名额给热菜",g:"common"},
-  /* 爱憎分明：有人馋到不行，有人一口不碰 */
-  {k:"cilantro",l:"香菜",d:"爱憎分明",g:"odd"},
-  {k:"fishmint",l:"折耳根",d:"鱼腥草",g:"odd"},
-  {k:"xiangchun",l:"香椿",d:"冲鼻",g:"odd"},
-  {k:"celery",l:"芹菜",d:"气味冲",g:"odd"},
-  {k:"bitter",l:"苦瓜",d:"苦味",g:"odd"},
-  {k:"century",l:"皮蛋",d:"碱味",g:"odd"},
-  {k:"fat",l:"肥肉五花",d:"太油",g:"odd"},
+  /* 爱憎分明：高频 8 项直接露出，其余折叠 */
+  {k:"cilantro",l:"香菜",d:"爱憎分明",g:"odd",hot:1},
+  {k:"fishmint",l:"折耳根",d:"鱼腥草",g:"odd",hot:1},
+  {k:"durian",l:"榴莲",d:"气味霸道",g:"odd",hot:1},
+  {k:"xiangchun",l:"香椿",d:"冲鼻",g:"odd",hot:1},
+  {k:"celery",l:"芹菜",d:"气味冲",g:"odd",hot:1},
+  {k:"bitter",l:"苦瓜",d:"苦味",g:"odd",hot:1},
+  {k:"fat",l:"肥肉五花",d:"太油",g:"odd",hot:1},
+  {k:"century",l:"皮蛋",d:"碱味",g:"odd",hot:1},
   {k:"ferment",l:"臭豆腐酸笋",d:"发酵味",g:"odd"},
-  {k:"durian",l:"榴莲",d:"气味霸道",g:"odd"},
   {k:"onion",l:"洋葱",d:"冲味",g:"odd"},
   {k:"chive",l:"韭菜",d:"口气重",g:"odd"},
   {k:"garlicsprout",l:"蒜苗",d:"辛辣",g:"odd"},
@@ -512,7 +512,7 @@ const state = {
   elder:false, child:false, vegan:false, halal:false, light:false,
   cold:0, hot:0, quota:{meat:0,half:0,veg:0},
   avoid:{}, flavors:[], cuisine:"不限",
-  menu:{cold:[],hot:[]}, locked:[], extras:[], note:""
+  menu:{cold:[],hot:[]}, locked:[], extras:[], note:"", avoidMore:false
 };
 
 /* 食材分组的粗判（用于去重与采购归类） */
@@ -1021,11 +1021,20 @@ function render(){
           <div class="sect">
             <div class="sect-h">${hd}</div>
             <div class="chips">
-              ${list.map(a => {
-                const lv = s.avoid[a.k] || 0;
-                const cls = lv === 2 ? "hard" : (lv === 1 ? "soft" : "");
-                return `<div class="chip ${cls}" data-act="avoid" data-v="${a.k}">${a.l}${a.d ? `<span class="cnt">${a.d}</span>` : ""}</div>`;
-              }).join("")}
+              ${(() => {
+                const shown = g === "odd" && !s.avoidMore
+                  ? list.filter(a => a.hot || (s.avoid[a.k] || 0) > 0)
+                  : list;
+                const rest = list.length - shown.length;
+                return shown.map(a => {
+                  const lv = s.avoid[a.k] || 0;
+                  const cls = lv === 2 ? "hard" : (lv === 1 ? "soft" : "");
+                  return `<div class="chip ${cls}" data-act="avoid" data-v="${a.k}">${a.l}${a.d ? `<span class="cnt">${a.d}</span>` : ""}</div>`;
+                }).join("")
+                + (g === "odd" ? (s.avoidMore
+                    ? `<div class="chip more" data-act="avoidMore">收起 −</div>`
+                    : (rest > 0 ? `<div class="chip more" data-act="avoidMore">更多 · 还有 ${rest} 项</div>` : "")) : "");
+              })()}
             </div>
           </div>`;
         }).join("")}
@@ -1337,6 +1346,7 @@ document.addEventListener("click", e => {
   else if (act === "resetPlan"){ refreshPlan(); render(); }
   else if (act === "avoid") { cycleAvoid(v); cleanExtras(); render(); }
   else if (act === "avoidClear"){ state.avoid = {}; cleanExtras(); render(); }
+  else if (act === "avoidMore"){ state.avoidMore = !state.avoidMore; render(); }
   else if (act === "flavor"){
     const i = state.flavors.indexOf(v);
     if (i >= 0) state.flavors.splice(i,1);
