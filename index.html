@@ -246,6 +246,33 @@ details.buy[open] summary::after{content:"－"}
   .warn.small{margin:8px 0 14px;font-size:12px;padding:9px 12px}
   .dish.extra{background:#FCFBF6}
   .dish.extra .d-idx{background:#F0E6CE;color:#8A6A2A}
+
+  .lib-wrap{position:absolute;inset:0;background:var(--bg);z-index:60;display:none;flex-direction:column}
+  .lib-wrap.on{display:flex;animation:fadeIn .2s ease}
+  .lib-top{display:flex;align-items:center;padding:18px 18px 10px}
+  .lib-title{font-family:"Noto Serif SC",serif;font-size:19px;font-weight:900;color:var(--ink)}
+  .lib-title b{font-family:"Noto Sans SC",sans-serif;font-size:11.5px;font-weight:400;color:var(--sub);margin-left:8px}
+  .lib-close{margin-left:auto;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:13px;cursor:pointer;background:#fff}
+  .lib-search{padding:0 18px 10px}
+  .lib-search input{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 13px;
+    font-size:13px;font-family:inherit;background:#fff;outline:none;color:var(--ink)}
+  .lib-search input:focus{border-color:var(--brand)}
+  .lib-tabs{display:flex;gap:7px;padding:0 18px 12px;overflow-x:auto;scrollbar-width:none}
+  .lib-tabs::-webkit-scrollbar{display:none}
+  .lib-tab{white-space:nowrap;font-size:12px;padding:6px 12px;border-radius:999px;
+    border:1px solid var(--line);color:var(--sub);cursor:pointer;background:#fff}
+  .lib-tab.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .lib-list{flex:1;overflow-y:auto;padding:0 18px 26px;display:flex;flex-direction:column;gap:8px}
+  .lib-item{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+  .lib-item.dim{opacity:.42}
+  .lib-n{font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .lib-n em{font-style:normal;font-size:9.5px;font-weight:400;color:var(--sub);
+    border:1px solid var(--line);border-radius:4px;padding:0 4px}
+  .lib-m{font-size:11px;color:var(--sub);margin-top:5px;line-height:1.6}
+  .lib-hit{font-size:9.5px;color:#B23F1F;background:#FBEDE9;border:1px solid #F0CFC4;
+    border-radius:4px;padding:0 4px;margin-left:4px}
+  .lib-empty{text-align:center;color:var(--sub);font-size:12.5px;padding:40px 0}
 </style>
 </head>
 <body>
@@ -260,6 +287,15 @@ details.buy[open] summary::after{content:"－"}
   <div class="body" id="view"></div>
   <div class="foot" id="foot"></div>
   <div class="sheet-wrap" id="sheetWrap"><div class="sheet" id="sheet"></div></div>
+  <div class="lib-wrap" id="libWrap">
+    <div class="lib-top">
+      <div class="lib-title">菜库<b id="libCount"></b></div>
+      <div class="lib-close" data-act="closeLib">✕</div>
+    </div>
+    <div class="lib-search"><input id="libQ" type="search" placeholder="搜菜名或主料：豆腐、折耳根、虾…"></div>
+    <div class="lib-tabs" id="libTabs"></div>
+    <div class="lib-list" id="libList"></div>
+  </div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -878,6 +914,12 @@ const view = document.getElementById("view");
 const foot = document.getElementById("foot");
 const bars = document.getElementById("bars");
 const back = document.getElementById("back");
+const libWrap = document.getElementById("libWrap");
+const libList = document.getElementById("libList");
+const libTabs = document.getElementById("libTabs");
+const libCount = document.getElementById("libCount");
+const libQ = document.getElementById("libQ");
+const libState = { tab: "all", q: "" };
 const sheetWrap = document.getElementById("sheetWrap");
 const sheet = document.getElementById("sheet");
 
@@ -916,8 +958,8 @@ function render(){
         </div>
         ${mem ? `<div class="sect"><div class="sect-h"><b>沿用上次</b><span>少点四步</span></div>
           <div class="chip" data-act="restoreMem">${mem.label} → 直接用</div></div>` : ""}
-        <div class="sect">
-          <div class="sect-h"><b>菜库概览</b><span>本版内置</span></div>
+        <div class="sect" data-act="openLib" style="cursor:pointer">
+          <div class="sect-h"><b>菜库概览</b><span>点开看全部 ${DISHES.length + EXTRAS.length} 道 ›</span></div>
           <div class="stats">
             <div><b>${DISHES.length}</b><span>道菜</span></div>
             <div><b>${CUISINES.length - 1}</b><span>个菜系</span></div>
@@ -1347,6 +1389,9 @@ document.addEventListener("click", e => {
   else if (act === "avoid") { cycleAvoid(v); cleanExtras(); render(); }
   else if (act === "avoidClear"){ state.avoid = {}; cleanExtras(); render(); }
   else if (act === "avoidMore"){ state.avoidMore = !state.avoidMore; render(); }
+  else if (act === "openLib"){ openLib(); }
+  else if (act === "closeLib"){ closeLib(); }
+  else if (act === "libTab"){ libState.tab = el.dataset.v; renderLib(); }
   else if (act === "flavor"){
     const i = state.flavors.indexOf(v);
     if (i >= 0) state.flavors.splice(i,1);
@@ -1427,6 +1472,63 @@ function openSwap(group, name){
   sheetWrap.classList.add("on");
 }
 function closeSheet(){ sheetWrap.classList.remove("on"); }
+
+/* =========================================================
+   菜库：全部菜品一览
+   ========================================================= */
+function libAll(){
+  const arr = DISHES.map(d => ({ d, cat: d.ty === "cold" ? "凉菜" : "热菜", extra: false }));
+  EXTRAS.forEach(d => arr.push({ d, cat: EXTRA_CAT[d.cat], extra: true }));
+  return arr;
+}
+function openLib(){
+  libState.tab = "all"; libState.q = ""; libQ.value = "";
+  libWrap.classList.add("on"); renderLib(); libList.scrollTop = 0;
+}
+function closeLib(){ libWrap.classList.remove("on"); }
+function renderLib(){
+  const all = libAll();
+  const q = libState.q.trim();
+  const tabs = [
+    { k: "all", l: "全部", n: all.length },
+    { k: "cold", l: "凉菜", n: all.filter(x => x.cat === "凉菜").length },
+    { k: "hot", l: "热菜", n: all.filter(x => x.cat === "热菜").length },
+    { k: "extra", l: "主食汤甜品", n: all.filter(x => x.extra).length }
+  ];
+  libTabs.innerHTML = tabs.map(t =>
+    `<div class="lib-tab ${libState.tab === t.k ? "on" : ""}" data-act="libTab" data-v="${t.k}">${t.l} ${t.n}</div>`
+  ).join("");
+
+  let items = all;
+  if (libState.tab === "cold") items = items.filter(x => x.cat === "凉菜");
+  if (libState.tab === "hot") items = items.filter(x => x.cat === "热菜");
+  if (libState.tab === "extra") items = items.filter(x => x.extra);
+  if (q) items = items.filter(x => (x.d.n + (x.d.mt || "") + (x.d.cs || "")).indexOf(q) >= 0);
+
+  const hidden = items.filter(x => hardAvoid(x.d)).length;
+  libCount.innerHTML = q
+    ? `找到 ${items.length} 道${hidden ? ` · ${hidden} 道已被忌口剔除` : ""}`
+    : `共 ${all.length} 道${hidden ? ` · 其中 ${hidden} 道已被你的忌口剔除` : ""}`;
+
+  if (!items.length) {
+    libList.innerHTML = `<div class="lib-empty">没找到「${q}」相关的菜<br>换个词试试，比如 豆腐、鱼、凉拌</div>`;
+    return;
+  }
+  libList.innerHTML = items.map(x => {
+    const d = x.d;
+    const hits = AVOIDS.filter(a => a.k !== "nocold" && (d.al || []).includes(a.k)).map(a => a.l);
+    const cut = hardAvoid(d);
+    return `
+    <div class="lib-item ${cut ? "dim" : ""}">
+      <div class="lib-n">${d.n}<em>${x.cat}</em>${cut ? `<em>已按忌口剔除</em>` : ""}</div>
+      <div class="lib-m">
+        ${x.extra ? `${EXTRA_CAT[d.cat]} · 约 ${extraQtyText(d)}` : `${d.cs} · ${d.cg} · ${d.tm} 分钟 · ${d.f.join("·")}`}
+        <br>主料：${d.mt}${hits.length ? hits.map(h => `<span class="lib-hit">${h}</span>`).join("") : ""}
+      </div>
+    </div>`;
+  }).join("");
+}
+libQ.addEventListener("input", e => { libState.q = e.target.value; renderLib(); });
 
 function doSwap(group, name, mode){
   const arr = group === "cold" ? state.menu.cold : state.menu.hot;
