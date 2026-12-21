@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>今天吃什么 · 选菜助手</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+:root{
+  --bg:#FBF6EE; --card:#FFFFFF; --ink:#241C16; --sub:#8C7B6B; --line:#EEE3D3;
+  --brand:#D4552F; --brand-soft:#FBEDE6; --gold:#B9873F; --green:#4C6B54;
+  --shadow:0 6px 20px rgba(93,63,35,.07);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(1000px 600px at 12% -8%, #FCEBDA 0%, rgba(252,235,218,0) 62%),
+    radial-gradient(800px 500px at 96% 108%, #F4E8D6 0%, rgba(244,232,214,0) 60%),
+    #F3EADD;
+  min-height:100svh;display:flex;align-items:center;justify-content:center;
+}
+@media (max-width:520px){ body{align-items:stretch;background:var(--bg)} }
+.phone{
+  width:100%;max-width:404px;height:min(880px,100svh);background:var(--bg);
+  border-radius:34px;overflow:hidden;position:relative;
+  box-shadow:0 26px 70px rgba(80,50,25,.20), 0 2px 6px rgba(80,50,25,.06);
+  display:flex;flex-direction:column;
+}
+@media (max-width:520px){ .phone{max-width:100%;height:100svh;border-radius:0;box-shadow:none} }
+
+/* 头部 */
+.head{padding:16px 18px 10px;flex:none}
+.head-row{display:flex;align-items:center;gap:10px;min-height:36px}
+.back{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);
+  font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.18s;flex:none}
+.back:hover{background:var(--brand-soft);border-color:#F0D6C6}
+.back.hide{visibility:hidden}
+.head-tag{margin-left:auto;font-size:11px;color:var(--gold);letter-spacing:.14em;border:1px solid #EADCC4;background:#FFFDF9;padding:4px 9px;border-radius:20px}
+.bars{display:flex;gap:5px;margin-top:12px}
+.bars i{flex:1;height:3px;border-radius:3px;background:#EADFCF;transition:.3s}
+.bars i.on{background:var(--brand)}
+
+/* 内容 */
+.body{flex:1;overflow-y:auto;overflow-x:hidden;padding:8px 18px 20px;-webkit-overflow-scrolling:touch}
+.body::-webkit-scrollbar{width:0}
+.title{font-family:"Noto Serif SC",serif;font-weight:900;font-size:25px;line-height:1.32;margin:10px 0 6px;letter-spacing:.01em}
+.title em{font-style:normal;color:var(--brand)}
+.desc{font-size:12.5px;color:var(--sub);line-height:1.7;margin:0 0 18px}
+.sect{margin:22px 0 0}
+.sect-h{display:flex;align-items:baseline;gap:8px;margin-bottom:9px}
+.sect-h b{font-size:13.5px;font-weight:700;letter-spacing:.03em}
+.sect-h span{font-size:11px;color:var(--sub)}
+
+/* 场景卡 */
+.scene{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;align-items:center;
+  gap:14px;cursor:pointer;transition:.2s;margin-bottom:11px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.scene:hover{transform:translateY(-1px);border-color:#E6D3BE}
+.scene.on{border-color:var(--brand);background:linear-gradient(180deg,#FFF9F5,#fff);box-shadow:0 8px 22px rgba(212,85,47,.14)}
+.scene.on::after{content:"✓";position:absolute;right:14px;top:12px;font-size:11px;color:#fff;background:var(--brand);width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.sc-ico{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;background:var(--brand-soft);flex:none}
+.scene:nth-of-type(2) .sc-ico{background:#F7EEDC}
+.scene:nth-of-type(3) .sc-ico{background:#F0EDE4}
+.sc-t{font-family:"Noto Serif SC",serif;font-size:16px;font-weight:700;letter-spacing:.04em}
+.sc-d{font-size:11.5px;color:var(--sub);margin-top:4px;line-height:1.5}
+
+/* 人数 */
+.counter{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 18px;text-align:center;box-shadow:var(--shadow)}
+.counter-row{display:flex;align-items:center;justify-content:center;gap:26px}
+.rnd{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#FFFDFA;font-size:20px;color:var(--ink);cursor:pointer;transition:.16s;line-height:1}
+.rnd:active{transform:scale(.94)}
+.rnd:hover{border-color:var(--brand);color:var(--brand)}
+.num{font-family:"Noto Serif SC",serif;font-size:52px;font-weight:900;line-height:1;min-width:90px;font-variant-numeric:tabular-nums}
+.num small{font-size:14px;font-weight:500;color:var(--sub);margin-left:4px;letter-spacing:.06em}
+.quick{display:flex;gap:8px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid #E9DECE;background:#fff;border-radius:11px;padding:9px 13px;font-size:12.5px;color:#4B4038;cursor:pointer;transition:.16s;line-height:1.2}
+.chip:hover{border-color:#DFC7B2}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 4px 12px rgba(212,85,47,.22)}
+.chip .cnt{font-size:10.5px;opacity:.6;margin-left:4px}
+.chip.dim{opacity:.42;cursor:not-allowed}
+.chip.soft{background:#FDF3E7;border-color:#E7C69B;color:#9C6A2E}
+.chip.soft::after{content:"少来";font-size:9px;margin-left:5px;opacity:.8;border:1px solid #E7C69B;border-radius:4px;padding:0 3px}
+.chip.soft .cnt,.chip.hard .cnt{display:none}
+.chip.hard{background:#FBEDE9;border-color:#D4552F;color:#B23F1F;font-weight:700}
+.chip.hard::after{content:"不吃";font-size:9px;margin-left:5px;background:#D4552F;color:#fff;border-radius:4px;padding:1px 4px}
+.legend{font-size:10.5px;color:#A08D79;margin-top:10px;line-height:1.8}
+
+/* 菜量 */
+.plan{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
+.plan-row{display:flex;align-items:center;padding:15px 16px;border-bottom:1px solid #F6EEE2}
+.plan-row:last-child{border-bottom:none}
+.pl-t{font-size:13.5px;font-weight:500}
+.pl-t i{font-style:normal;display:block;font-size:11px;color:var(--sub);margin-top:3px;font-weight:400}
+.stepper{margin-left:auto;display:flex;align-items:center;gap:12px}
+.stepper button{width:28px;height:28px;border-radius:9px;border:1px solid var(--line);background:#FFFDFA;color:#6B5A4C;font-size:15px;cursor:pointer;line-height:1}
+.stepper button:hover{border-color:var(--brand);color:var(--brand)}
+.stepper b{font-family:"Noto Serif SC",serif;font-size:18px;min-width:16px;text-align:center;font-variant-numeric:tabular-nums}
+.struct{display:flex;gap:9px;margin-top:12px}
+.st{flex:1;background:#FFFDF8;border:1px solid #F0E5D5;border-radius:14px;padding:11px 8px;text-align:center}
+.st b{display:block;font-family:"Noto Serif SC",serif;font-size:19px;color:var(--brand);font-variant-numeric:tabular-nums}
+.st span{font-size:10.5px;color:var(--sub)}
+.note{margin-top:13px;font-size:11.5px;color:#93826F;line-height:1.75;background:#FCF6EC;border:1px dashed #EADCc6;border-radius:12px;padding:11px 13px}
+.stats{display:flex;gap:9px}
+.stats div{flex:1;background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 6px;text-align:center;box-shadow:0 2px 8px rgba(93,63,35,.04)}
+.stats b{display:block;font-family:"Noto Serif SC",serif;font-size:22px;color:var(--brand);font-variant-numeric:tabular-nums}
+.stats span{font-size:10.5px;color:var(--sub)}
+.flow{margin-top:11px;font-size:11px;color:#A08D79;letter-spacing:.04em;text-align:center;background:#FCF6EC;border-radius:10px;padding:9px 8px}
+.order{background:#fff;border:1px solid var(--line);border-radius:15px;padding:4px 14px;box-shadow:0 2px 8px rgba(93,63,35,.04)}
+.order div{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #F7EFE3}
+.order div:last-child{border-bottom:none}
+.order i{font-style:normal;width:19px;height:19px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-size:10.5px;display:flex;align-items:center;justify-content:center;flex:none;font-weight:700}
+.order b{font-size:12.5px;font-weight:700;flex:none}
+.order span{font-size:11px;color:var(--sub);margin-left:auto;text-align:right;line-height:1.4}
+
+/* 底部 */
+.foot{flex:none;padding:12px 18px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(180deg, rgba(251,246,238,0) 0%, var(--bg) 34%);display:flex;gap:10px}
+.btn{flex:1;border:none;border-radius:14px;padding:14px 18px;font-size:14.5px;font-weight:700;letter-spacing:.05em;cursor:pointer;
+  transition:.18s;font-family:inherit;background:var(--brand);color:#fff;box-shadow:0 8px 20px rgba(212,85,47,.26)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:#fff;color:#5C4E42;border:1px solid var(--line);box-shadow:none;flex:0 0 auto;padding-left:18px;padding-right:18px}
+.btn:disabled{background:#E4D8C8;color:#fff;box-shadow:none;cursor:not-allowed}
+
+/* 结果 */
+.res-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:8px 0 4px}
+.res-scene{font-family:"Noto Serif SC",serif;font-size:24px;font-weight:900;letter-spacing:.02em}
+.res-scene span{font-size:12px;font-family:"Noto Sans SC",sans-serif;font-weight:400;color:var(--sub);margin-left:7px;letter-spacing:0}
+.res-meta{font-size:11px;color:var(--sub);text-align:right;line-height:1.7}
+.flags{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.flags span{font-size:10px;color:#7C6A57;background:#F7EEDF;border:1px solid #EEDFC9;border-radius:20px;padding:3px 8px;letter-spacing:.03em}
+.flags span.lock{background:#EFEFE6;border-color:#DCDCC8;color:#6B6B4E}
+.sum{background:linear-gradient(135deg,#2E2620,#4A3A2C);color:#F7EFE4;border-radius:18px;padding:16px 17px;margin-top:12px;box-shadow:0 12px 26px rgba(46,38,32,.22)}
+.sum-h{font-size:11px;letter-spacing:.2em;color:#D9BE94;margin-bottom:9px}
+.sum-t{font-size:13px;line-height:1.85;color:#F4EADC}
+.sum-t b{color:#F3B08A;font-weight:700}
+.sum-k{display:flex;gap:16px;margin-top:12px;padding-top:11px;border-top:1px solid rgba(247,239,228,.14)}
+.sum-k div{font-size:10.5px;color:#C9B49C;letter-spacing:.05em}
+.sum-k div b{display:block;font-family:"Noto Serif SC",serif;font-size:16px;color:#fff;margin-bottom:2px;letter-spacing:0}
+.sec-h{display:flex;align-items:center;gap:9px;margin:22px 0 10px}
+.sec-h b{font-family:"Noto Serif SC",serif;font-size:16px;font-weight:700;letter-spacing:.06em}
+.sec-h i{font-style:normal;font-size:10.5px;color:#fff;background:var(--green);border-radius:20px;padding:2px 8px}
+.sec-h em{font-style:normal;margin-left:auto;font-size:11px;color:var(--sub)}
+
+.dish{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:15px;padding:12px;margin-bottom:9px;transition:.2s;box-shadow:0 2px 8px rgba(93,63,35,.04)}
+.dish:hover{border-color:#E4CDB8}
+.dish.locked{border-color:#D9CBAF;background:linear-gradient(180deg,#FFFDF7,#fff)}
+.d-idx{font-family:"Noto Serif SC",serif;font-size:13px;color:var(--gold);font-weight:700;width:22px;flex:none;font-variant-numeric:tabular-nums}
+.d-main{flex:1;min-width:0}
+.d-name{font-size:14.5px;font-weight:700;letter-spacing:.02em;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.d-cs{font-size:9.5px;font-weight:400;color:var(--gold);border:1px solid #EBDCC2;background:#FFFBF4;border-radius:5px;padding:1px 5px;letter-spacing:.04em}
+.d-meta{font-size:11px;color:var(--sub);margin-top:5px;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.d-meta span{white-space:nowrap}
+.d-meta span::before{content:"·";margin-right:6px;color:#D9CBB8}
+.d-meta span:first-child::before{display:none}
+.d-why{font-size:10.5px;color:#A8763F;margin-top:5px}
+.d-acts{display:flex;flex-direction:column;gap:5px;flex:none}
+.mini{border:1px solid #EFE2D2;background:#FFFAF3;color:#8B6B4E;border-radius:9px;padding:5px 8px;font-size:11px;cursor:pointer;font-family:inherit;transition:.16s;line-height:1}
+.mini:hover{background:var(--brand-soft);border-color:#F0C9B4;color:var(--brand)}
+.mini.on{background:#F1EEE0;border-color:#D9CBAF;color:#7A6A45}
+.mini:disabled{opacity:.4;cursor:not-allowed}
+
+/* 采购清单 */
+details.buy{margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:15px;padding:0 14px;overflow:hidden}
+details.buy summary{list-style:none;cursor:pointer;padding:14px 0;font-size:13px;font-weight:700;display:flex;align-items:center}
+details.buy summary::-webkit-details-marker{display:none}
+details.buy summary::after{content:"＋";margin-left:auto;color:var(--gold);font-weight:400}
+details.buy[open] summary::after{content:"－"}
+.buy-g{padding:0 0 8px}
+.buy-g h5{margin:6px 0 6px;font-size:10.5px;color:var(--gold);letter-spacing:.14em;font-weight:700}
+.buy-list{display:flex;flex-wrap:wrap;gap:6px}
+.buy-list span{font-size:11.5px;background:#FBF5EA;border:1px solid #F0E4D2;color:#6B5844;border-radius:8px;padding:5px 9px}
+.buy-list span b{color:var(--brand);font-weight:700;margin-left:4px}
+.buy-note{font-size:10.5px;color:#A08D79;line-height:1.7;padding:2px 0 12px}
+
+.empty{text-align:center;padding:40px 20px;color:var(--sub);font-size:12.5px;line-height:1.9}
+.empty div:first-child{font-size:34px;margin-bottom:12px}
+
+/* 弹层 */
+.sheet-wrap{position:absolute;inset:0;background:rgba(36,28,22,.42);display:none;align-items:flex-end;z-index:50;backdrop-filter:blur(2px)}
+.sheet-wrap.on{display:flex}
+.sheet{width:100%;background:#fff;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));animation:up .26s cubic-bezier(.2,.8,.3,1)}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.sheet h4{margin:0 0 4px;font-family:"Noto Serif SC",serif;font-size:16px;font-weight:700}
+.sheet p{margin:0 0 14px;font-size:11.5px;color:var(--sub);line-height:1.6}
+.sheet-list{display:flex;flex-direction:column;gap:8px}
+.sheet-item{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:13px;padding:12px 14px;cursor:pointer;transition:.16s;background:#FFFDFA}
+.sheet-item:hover{border-color:var(--brand);background:var(--brand-soft)}
+.sheet-item b{font-size:13px;font-weight:700}
+.sheet-item span{font-size:10.5px;color:var(--sub);margin-left:auto}
+.sheet-cancel{margin-top:12px;text-align:center;font-size:12px;color:var(--sub);cursor:pointer;padding:8px}
+
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,14px);background:rgba(36,28,22,.92);color:#fff;
+  font-size:12.5px;padding:10px 18px;border-radius:22px;opacity:0;pointer-events:none;transition:.28s;z-index:99;white-space:nowrap;max-width:88%}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.fade{animation:fade .32s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* 年夜饭主题 */
+.cny{
+  display:flex;align-items:center;gap:8px;background:linear-gradient(120deg,#8C2317,#C1442A);
+  color:#FFF2E2;border-radius:15px;padding:12px 14px;margin:6px 0 14px;cursor:pointer;
+  box-shadow:0 8px 20px rgba(140,35,23,.22);font-size:12px;letter-spacing:.02em;
+}
+.cny b{font-family:"Noto Serif SC",serif;font-size:19px;color:#FFD9A0;margin:0 2px;font-variant-numeric:tabular-nums}
+.cny .cny-go{margin-left:auto;font-size:10.5px;color:#FFD9A0;border:1px solid rgba(255,217,160,.5);border-radius:20px;padding:3px 8px;white-space:nowrap}
+.scene .tag-hot{font-size:9px;font-weight:400;color:#fff;background:#C1442A;border-radius:4px;padding:1px 5px;margin-left:6px;letter-spacing:.04em;vertical-align:2px}
+.sum.ny{background:linear-gradient(135deg,#5E1710,#A3331C);box-shadow:0 12px 26px rgba(94,23,16,.26)}
+.sum.ny .sum-h{color:#F3C88B}
+.sum.ny .sum-t b{color:#FFC98F}
+.must{background:#FFF8EF;border:1px solid #F0DCC0;border-radius:15px;padding:12px 13px;margin-top:12px}
+.must-h{font-size:10.5px;color:#B9873F;letter-spacing:.16em;margin-bottom:8px;font-weight:700}
+.must-list{display:flex;flex-wrap:wrap;gap:6px}
+.must-list span{font-size:11px;border-radius:20px;padding:4px 9px;border:1px solid #E7D6BC;color:#7C6A57;background:#fff}
+.must-list span.ok{background:#F3F6EC;border-color:#CBD8B9;color:#4C6B54}
+.must-list span.miss{background:#FBEDE9;border-color:#E4BFB2;color:#B25536}
+.prep{background:#fff;border:1px solid var(--line);border-radius:15px;padding:4px 14px;box-shadow:0 2px 8px rgba(93,63,35,.04)}
+.prep>div{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid #F7EFE3}
+.prep>div:last-child{border-bottom:none}
+.prep b{flex:0 0 74px;font-size:11.5px;color:var(--brand);font-weight:700;letter-spacing:.02em}
+.prep-d{font-size:11.5px;color:#5C4E42;line-height:1.7}
+.d-sym{font-size:10.5px;color:#B4553A;margin-top:5px;letter-spacing:.02em}
+
+  .warn{
+    margin:10px 0 4px;padding:11px 13px;border-radius:12px;
+    background:#FFF6E5;border:1px solid #F6D9A8;color:#8A5A14;
+    font-size:12.5px;line-height:1.65;
+  }
+  .warn b{color:#B4670B}
+  .warn.small{margin:8px 0 14px;font-size:12px;padding:9px 12px}
+  .dish.extra{background:#FCFBF6}
+  .dish.extra .d-idx{background:#F0E6CE;color:#8A6A2A}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="head">
+    <div class="head-row">
+      <div class="back" id="back">←</div>
+      <div class="head-tag">选菜助手</div>
+    </div>
+    <div class="bars" id="bars"></div>
+  </div>
+  <div class="body" id="view"></div>
+  <div class="foot" id="foot"></div>
+  <div class="sheet-wrap" id="sheetWrap"><div class="sheet" id="sheet"></div></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   数据：菜品库（95 道，只含凉菜与热菜）
+   ty: cold 凉菜 / meat 硬菜 / half 半荤 / veg 素菜
+   al: 忌口键；big: 适合撑场面；season: 时令
+   ========================================================= */
+const SEASON = (function(){ const m = new Date().getMonth() + 1;
+  return (m >= 6 && m <= 8) ? "夏" : ((m >= 11 || m <= 2) ? "冬" : "春"); })();
+
+const DISHES = [
+  /* ---------- 凉菜 ---------- */
+  {n:"口水鸡",cs:"川菜",f:["香辣","麻辣"],mt:"鸡肉",ty:"cold",cg:"拌",al:["spicy","nut","aromatics"],sc:["日常","节日","纪念日"],tm:25},
+  {n:"拍黄瓜",cs:"家常菜",f:["清淡","蒜香"],mt:"黄瓜",ty:"cold",cg:"拌",al:["aromatics"],sc:["日常","节日","纪念日"],tm:8},
+  {n:"夫妻肺片",cs:"川菜",f:["麻辣","香辣"],mt:"牛肉",ty:"cold",cg:"拌",al:["spicy","redmeat","offal","nut","aromatics"],sc:["节日","纪念日"],tm:30},
+  {n:"凉拌木耳",cs:"家常菜",f:["酸辣","清淡"],mt:"木耳",ty:"cold",cg:"拌",al:["spicy","mushroom","aromatics"],sc:["日常","节日"],tm:12},
+  {n:"皮蛋豆腐",cs:"家常菜",f:["咸鲜","清淡"],mt:"皮蛋、豆腐",ty:"cold",cg:"拌",al:["egg","soy","aromatics"],sc:["日常","节日"],tm:8},
+  {n:"白切鸡",cs:"粤菜",f:["咸鲜","清淡"],mt:"三黄鸡",ty:"cold",cg:"浸",al:[],sc:["节日","纪念日"],big:true,tm:45},
+  {n:"卤水拼盘",cs:"粤菜",f:["酱香","咸鲜"],mt:"鸭掌、猪耳",ty:"cold",cg:"卤",al:["pork","offal","soy"],sc:["节日","纪念日"],big:true,tm:60},
+  {n:"炝拌土豆丝",cs:"家常菜",f:["酸辣","清淡"],mt:"土豆",ty:"cold",cg:"拌",al:["spicy","aromatics"],sc:["日常"],tm:12},
+  {n:"糟毛豆",cs:"浙菜",f:["酒香","清淡"],mt:"毛豆",ty:"cold",cg:"煮",al:[],season:"夏",sc:["日常","节日"],tm:15},
+  {n:"老醋蜇头",cs:"鲁菜",f:["酸辣","清淡"],mt:"海蜇",ty:"cold",cg:"拌",al:["seafood","spicy","aromatics"],sc:["节日","纪念日"],tm:12},
+  {n:"蒜泥白肉",cs:"川菜",f:["蒜香","香辣"],mt:"五花肉",ty:"cold",cg:"拌",al:["pork","spicy","aromatics"],sc:["日常","节日"],tm:30},
+  {n:"凉拌海带丝",cs:"家常菜",f:["咸鲜","清淡"],mt:"海带",ty:"cold",cg:"拌",al:["aromatics"],sc:["日常"],tm:10},
+  {n:"老醋花生",cs:"家常菜",f:["酸甜","咸鲜"],mt:"花生米",ty:"cold",cg:"拌",al:["nut"],sc:["日常","节日"],tm:12},
+  {n:"糖醋萝卜",cs:"淮扬菜",f:["酸甜","清淡"],mt:"白萝卜",ty:"cold",cg:"腌",al:[],sc:["日常","节日"],tm:20},
+  {n:"麻酱菠菜",cs:"京菜",f:["咸鲜","清淡"],mt:"菠菜",ty:"cold",cg:"拌",al:["nut"],sc:["日常","节日"],tm:10},
+  {n:"泡椒凤爪",cs:"川菜",f:["酸辣","香辣"],mt:"鸡爪",ty:"cold",cg:"腌",al:["spicy","aromatics"],sc:["日常","节日"],tm:30},
+  {n:"凉拌西芹百合",cs:"淮扬菜",f:["清淡","咸鲜"],mt:"西芹、百合",ty:"cold",cg:"拌",al:[],sc:["节日","纪念日"],tm:12},
+  {n:"凉拌三丝",cs:"家常菜",f:["酸辣","清淡"],mt:"粉条、黄瓜、胡萝卜",ty:"cold",cg:"拌",al:["spicy","aromatics"],sc:["日常"],tm:14},
+  {n:"姜汁豇豆",cs:"川菜",f:["清淡","咸鲜"],mt:"豇豆",ty:"cold",cg:"拌",al:["aromatics"],sc:["日常"],tm:12},
+  {n:"蜜汁藕",cs:"浙菜",f:["甜香","清淡"],mt:"莲藕",ty:"cold",cg:"煮",al:[],sc:["节日","纪念日"],tm:40},
+  {n:"香椿拌豆腐",cs:"京菜",f:["清淡","咸鲜"],mt:"香椿、豆腐",ty:"cold",cg:"拌",al:["soy"],season:"春",sc:["日常","节日"],tm:10},
+  {n:"凉拌牛百叶",cs:"川菜",f:["麻辣","香辣"],mt:"牛百叶",ty:"cold",cg:"拌",al:["redmeat","offal","spicy","aromatics"],sc:["日常","节日"],tm:20},
+  {n:"醉鸡",cs:"浙菜",f:["酒香","清淡"],mt:"三黄鸡",ty:"cold",cg:"浸",al:[],sc:["纪念日","节日"],tm:40},
+  {n:"凉拌秋葵",cs:"家常菜",f:["清淡","咸鲜"],mt:"秋葵",ty:"cold",cg:"拌",al:["aromatics"],season:"夏",sc:["日常"],tm:10},
+  {n:"盐水毛豆",cs:"家常菜",f:["咸鲜","清淡"],mt:"毛豆",ty:"cold",cg:"煮",al:[],season:"夏",sc:["日常"],tm:15},
+  {n:"五彩大拉皮",cs:"东北菜",f:["酸辣","蒜香"],mt:"拉皮、黄瓜",ty:"cold",cg:"拌",al:["nut","spicy","aromatics"],sc:["节日","日常"],tm:15},
+  {n:"卤牛肉",cs:"京菜",f:["酱香","咸鲜"],mt:"牛腱",ty:"cold",cg:"卤",al:["redmeat","soy"],sc:["节日","纪念日"],big:true,tm:90},
+
+  /* ---------- 热菜 · 硬菜 ---------- */
+  {n:"清蒸鲈鱼",cs:"粤菜",f:["咸鲜","清淡"],mt:"鲈鱼",ty:"meat",cg:"蒸",al:["seafood","aromatics"],sc:["节日","纪念日"],big:true,tm:25},
+  {n:"红烧肉",cs:"家常菜",f:["酱香","甜香"],mt:"五花肉",ty:"meat",cg:"烧",al:["pork","soy"],sc:["日常","节日","纪念日"],big:true,tm:70},
+  {n:"糖醋排骨",cs:"家常菜",f:["酸甜","酱香"],mt:"猪肋排",ty:"meat",cg:"烧",al:["pork"],sc:["节日","纪念日"],big:true,tm:50},
+  {n:"水煮鱼",cs:"川菜",f:["麻辣","香辣"],mt:"草鱼",ty:"meat",cg:"煮",al:["spicy","seafood","aromatics"],sc:["节日","纪念日"],big:true,tm:40},
+  {n:"剁椒鱼头",cs:"湘菜",f:["香辣","咸鲜"],mt:"胖头鱼头",ty:"meat",cg:"蒸",al:["spicy","seafood"],sc:["节日"],big:true,tm:30},
+  {n:"酸菜鱼",cs:"川菜",f:["酸辣","香辣"],mt:"草鱼",ty:"meat",cg:"煮",al:["spicy","seafood"],sc:["日常","节日"],big:true,tm:40},
+  {n:"松鼠桂鱼",cs:"淮扬菜",f:["酸甜","咸鲜"],mt:"桂鱼",ty:"meat",cg:"炸",al:["seafood"],sc:["节日","纪念日"],big:true,tm:50},
+  {n:"黑椒牛柳",cs:"粤菜",f:["咸鲜","酱香"],mt:"牛里脊",ty:"meat",cg:"炒",al:["redmeat"],sc:["日常","纪念日"],big:true,tm:25},
+  {n:"番茄牛腩",cs:"家常菜",f:["酸甜","酱香"],mt:"牛腩",ty:"meat",cg:"炖",al:["redmeat"],sc:["日常","节日"],big:true,tm:100},
+  {n:"孜然羊肉",cs:"西北菜",f:["孜然","香辣"],mt:"羊腿肉",ty:"meat",cg:"炒",al:["redmeat","spicy"],sc:["节日","纪念日"],big:true,tm:25},
+  {n:"葱爆羊肉",cs:"京菜",f:["咸鲜","酱香"],mt:"羊肉",ty:"meat",cg:"炒",al:["redmeat","aromatics"],sc:["日常","节日"],big:true,tm:20},
+  {n:"白灼虾",cs:"粤菜",f:["清淡","咸鲜"],mt:"基围虾",ty:"meat",cg:"灼",al:["seafood"],sc:["节日","纪念日"],big:true,tm:15},
+  {n:"油焖大虾",cs:"鲁菜",f:["甜香","咸鲜"],mt:"大虾",ty:"meat",cg:"焖",al:["seafood"],sc:["节日","纪念日"],big:true,tm:25},
+  {n:"可乐鸡翅",cs:"家常菜",f:["甜香","咸鲜"],mt:"鸡中翅",ty:"meat",cg:"烧",al:[],sc:["日常","纪念日"],tm:30},
+  {n:"新疆大盘鸡",cs:"西北菜",f:["香辣","酱香"],mt:"三黄鸡、土豆",ty:"meat",cg:"炖",al:["spicy","aromatics"],sc:["节日"],big:true,tm:50},
+  {n:"辣子鸡",cs:"川菜",f:["香辣","麻辣"],mt:"鸡腿肉",ty:"meat",cg:"炸",al:["spicy","aromatics"],sc:["节日","纪念日"],big:true,tm:35},
+  {n:"豉油鸡",cs:"粤菜",f:["酱香","咸鲜"],mt:"三黄鸡",ty:"meat",cg:"浸",al:["soy"],sc:["节日","纪念日"],big:true,tm:45},
+  {n:"东坡肉",cs:"浙菜",f:["酱香","甜香"],mt:"五花肉",ty:"meat",cg:"焖",al:["pork","soy"],sc:["纪念日","节日"],big:true,tm:120},
+  {n:"西湖醋鱼",cs:"浙菜",f:["酸甜","清淡"],mt:"草鱼",ty:"meat",cg:"蒸",al:["seafood"],sc:["纪念日"],big:true,tm:30},
+  {n:"清炖狮子头",cs:"淮扬菜",f:["咸鲜","清淡"],mt:"猪前腿肉",ty:"meat",cg:"炖",al:["pork","egg"],sc:["节日","纪念日"],big:true,tm:90},
+  {n:"小炒黄牛肉",cs:"湘菜",f:["香辣","咸鲜"],mt:"黄牛肉",ty:"meat",cg:"炒",al:["redmeat","spicy","aromatics"],sc:["日常","节日"],big:true,tm:20},
+  {n:"毛血旺",cs:"川菜",f:["麻辣","香辣"],mt:"鸭血、毛肚",ty:"meat",cg:"煮",al:["spicy","offal","aromatics"],sc:["节日"],big:true,tm:35},
+  {n:"锅包肉",cs:"东北菜",f:["酸甜","酱香"],mt:"猪里脊",ty:"meat",cg:"炸",al:["pork"],sc:["节日","日常"],big:true,tm:35},
+  {n:"小鸡炖蘑菇",cs:"东北菜",f:["咸鲜","酱香"],mt:"童子鸡、榛蘑",ty:"meat",cg:"炖",al:["mushroom"],sc:["日常","节日"],big:true,tm:60},
+  {n:"猪肉炖粉条",cs:"东北菜",f:["酱香","咸鲜"],mt:"五花肉、粉条",ty:"meat",cg:"炖",al:["pork","soy"],sc:["日常"],big:true,tm:60},
+  {n:"手抓羊肉",cs:"西北菜",f:["咸鲜","孜然"],mt:"羊排",ty:"meat",cg:"煮",al:["redmeat","aromatics"],sc:["节日","纪念日"],big:true,tm:80},
+  {n:"酸汤鱼",cs:"云贵菜",f:["酸辣","香辣"],mt:"鲈鱼",ty:"meat",cg:"煮",al:["spicy","seafood"],sc:["日常","节日"],big:true,tm:35},
+  {n:"汽锅鸡",cs:"云贵菜",f:["清淡","咸鲜"],mt:"乌鸡",ty:"meat",cg:"蒸",al:[],sc:["纪念日","节日"],big:true,tm:110},
+  {n:"臭鳜鱼",cs:"徽菜",f:["咸鲜","酱香"],mt:"鳜鱼",ty:"meat",cg:"烧",al:["seafood"],sc:["节日","纪念日"],big:true,tm:40},
+  {n:"九转大肠",cs:"鲁菜",f:["酸甜","酱香"],mt:"猪大肠",ty:"meat",cg:"烧",al:["pork","offal","soy"],sc:["节日"],big:true,tm:70},
+  {n:"荔枝肉",cs:"闽菜",f:["酸甜","酱香"],mt:"猪里脊",ty:"meat",cg:"炸",al:["pork"],sc:["节日"],tm:30},
+  {n:"香辣蟹",cs:"川菜",f:["香辣","麻辣"],mt:"梭子蟹",ty:"meat",cg:"炒",al:["seafood","spicy","aromatics"],sc:["节日","纪念日"],big:true,tm:30},
+  {n:"蒜香排骨",cs:"粤菜",f:["蒜香","咸鲜"],mt:"猪肋排",ty:"meat",cg:"炸",al:["pork","aromatics"],sc:["日常","节日"],big:true,tm:40},
+
+  /* ---------- 年夜饭常客 ---------- */
+  {n:"清蒸多宝鱼",cs:"粤菜",f:["咸鲜","清淡"],mt:"多宝鱼",ty:"meat",cg:"蒸",al:["seafood","aromatics"],sc:["年夜饭","节日","纪念日"],big:true,tm:25,sym:"年年有余"},
+  {n:"红烧肘子",cs:"鲁菜",f:["酱香","甜香"],mt:"猪肘",ty:"meat",cg:"烧",al:["pork","soy"],sc:["年夜饭","节日"],big:true,tm:150,sym:"招财进宝"},
+  {n:"梅菜扣肉",cs:"粤菜",f:["咸鲜","酱香"],mt:"五花肉、梅干菜",ty:"meat",cg:"蒸",al:["pork","soy"],sc:["年夜饭","节日"],big:true,tm:120,sym:"富足有余"},
+  {n:"四喜丸子",cs:"鲁菜",f:["咸鲜","酱香"],mt:"猪肉末",ty:"meat",cg:"烧",al:["pork","egg","soy"],sc:["年夜饭","节日"],big:true,tm:60,sym:"团团圆圆"},
+  {n:"蒜蓉粉丝蒸扇贝",cs:"粤菜",f:["蒜香","咸鲜"],mt:"扇贝",ty:"meat",cg:"蒸",al:["seafood","aromatics"],sc:["年夜饭","节日"],tm:20,sym:"花开富贵"},
+  {n:"松仁玉米",cs:"家常菜",f:["甜香","清淡"],mt:"玉米、松仁",ty:"veg",cg:"炒",al:["nut"],sc:["年夜饭","节日"],tm:15,sym:"金玉满堂"},
+  {n:"五彩大拌菜",cs:"家常菜",f:["酸甜","清淡"],mt:"生菜、紫甘蓝、黄瓜",ty:"cold",cg:"拌",al:[],sc:["年夜饭","节日"],tm:12,sym:"生财有道"},
+
+  /* ---------- 热菜 · 半荤 ---------- */
+  {n:"宫保鸡丁",cs:"川菜",f:["香辣","酸甜"],mt:"鸡胸肉",ty:"half",cg:"炒",al:["spicy","nut","aromatics"],sc:["日常","节日","纪念日"],tm:20},
+  {n:"鱼香肉丝",cs:"川菜",f:["酸甜","香辣"],mt:"猪里脊",ty:"half",cg:"炒",al:["pork","spicy","aromatics"],sc:["日常","节日"],tm:20},
+  {n:"回锅肉",cs:"川菜",f:["酱香","香辣"],mt:"五花肉、蒜苗",ty:"half",cg:"炒",al:["pork","spicy","soy"],sc:["日常","节日"],tm:25},
+  {n:"麻婆豆腐",cs:"川菜",f:["麻辣","香辣"],mt:"豆腐、牛肉末",ty:"half",cg:"烧",al:["spicy","soy","redmeat"],sc:["日常"],tm:20},
+  {n:"京酱肉丝",cs:"京菜",f:["酱香","咸鲜"],mt:"猪里脊",ty:"half",cg:"炒",al:["pork","soy"],sc:["日常","节日"],tm:20},
+  {n:"木须肉",cs:"京菜",f:["咸鲜","清淡"],mt:"猪里脊、鸡蛋、木耳",ty:"half",cg:"炒",al:["pork","egg","mushroom"],sc:["日常"],tm:20},
+  {n:"番茄炒蛋",cs:"家常菜",f:["酸甜","清淡"],mt:"番茄、鸡蛋",ty:"half",cg:"炒",al:["egg"],sc:["日常","节日"],tm:12},
+  {n:"韭菜炒虾仁",cs:"家常菜",f:["咸鲜","清淡"],mt:"虾仁、韭菜",ty:"half",cg:"炒",al:["seafood"],sc:["日常"],tm:15},
+  {n:"蚂蚁上树",cs:"川菜",f:["香辣","咸鲜"],mt:"粉丝、猪肉末",ty:"half",cg:"炒",al:["pork","spicy"],sc:["日常"],tm:20},
+  {n:"蚝油牛肉",cs:"粤菜",f:["咸鲜","酱香"],mt:"牛里脊",ty:"half",cg:"炒",al:["redmeat","soy"],sc:["日常","节日"],tm:18},
+  {n:"豉汁蒸排骨",cs:"粤菜",f:["酱香","咸鲜"],mt:"猪肋排",ty:"half",cg:"蒸",al:["pork","soy"],sc:["日常","节日"],tm:30},
+  {n:"农家小炒肉",cs:"湘菜",f:["香辣","酱香"],mt:"五花肉、青椒",ty:"half",cg:"炒",al:["pork","spicy"],sc:["日常"],tm:20},
+  {n:"腊味合蒸",cs:"湘菜",f:["咸鲜","香辣"],mt:"腊肉、腊肠",ty:"half",cg:"蒸",al:["pork","spicy"],sc:["节日"],tm:35},
+  {n:"干煸四季豆",cs:"川菜",f:["香辣","咸鲜"],mt:"四季豆、猪肉末",ty:"half",cg:"煸",al:["spicy","pork"],sc:["日常","节日"],tm:22},
+  {n:"上汤娃娃菜",cs:"家常菜",f:["清淡","咸鲜"],mt:"娃娃菜、皮蛋",ty:"half",cg:"煮",al:["egg","pork"],sc:["日常","节日"],tm:18},
+  {n:"家常豆腐",cs:"家常菜",f:["咸鲜","香辣"],mt:"豆腐、肉片",ty:"half",cg:"烧",al:["soy","pork","spicy"],sc:["日常"],tm:20},
+  {n:"虾仁滑蛋",cs:"粤菜",f:["清淡","咸鲜"],mt:"虾仁、鸡蛋",ty:"half",cg:"炒",al:["seafood","egg"],sc:["日常","纪念日"],tm:12},
+  {n:"咸蛋黄焗南瓜",cs:"家常菜",f:["甜香","咸鲜"],mt:"南瓜、咸蛋黄",ty:"half",cg:"炸",al:["egg"],sc:["节日","纪念日"],tm:22},
+  {n:"荷塘小炒",cs:"淮扬菜",f:["清淡","咸鲜"],mt:"莲藕、木耳、荷兰豆",ty:"half",cg:"炒",al:["mushroom"],sc:["日常","节日"],tm:18},
+  {n:"虾仁豆腐煲",cs:"粤菜",f:["清淡","咸鲜"],mt:"虾仁、豆腐",ty:"half",cg:"炖",al:["seafood","soy"],sc:["日常","节日"],tm:20},
+
+  /* ---------- 热菜 · 素菜 ---------- */
+  {n:"清炒时蔬",cs:"家常菜",f:["清淡","咸鲜"],mt:"时令蔬菜",ty:"veg",cg:"炒",al:[],sc:["日常","节日","纪念日"],tm:10},
+  {n:"蒜蓉西兰花",cs:"家常菜",f:["清淡","蒜香"],mt:"西兰花",ty:"veg",cg:"炒",al:["aromatics"],sc:["日常","节日"],tm:12},
+  {n:"白灼菜心",cs:"粤菜",f:["清淡","咸鲜"],mt:"菜心",ty:"veg",cg:"灼",al:[],sc:["日常","节日"],tm:10},
+  {n:"香菇油菜",cs:"家常菜",f:["清淡","咸鲜"],mt:"香菇、油菜",ty:"veg",cg:"炒",al:["mushroom"],sc:["日常"],tm:12},
+  {n:"地三鲜",cs:"东北菜",f:["咸鲜","酱香"],mt:"土豆、茄子、青椒",ty:"veg",cg:"炸",al:[],sc:["日常","节日"],tm:25},
+  {n:"手撕包菜",cs:"家常菜",f:["香辣","酸辣"],mt:"包菜",ty:"veg",cg:"炒",al:["spicy","aromatics"],sc:["日常"],tm:12},
+  {n:"醋溜白菜",cs:"家常菜",f:["酸甜","清淡"],mt:"白菜",ty:"veg",cg:"炒",al:[],sc:["日常"],tm:12},
+  {n:"清炒芦笋",cs:"家常菜",f:["清淡","咸鲜"],mt:"芦笋",ty:"veg",cg:"炒",al:[],sc:["日常","纪念日"],tm:10},
+  {n:"鱼香茄子",cs:"川菜",f:["酸甜","香辣"],mt:"茄子",ty:"veg",cg:"烧",al:["spicy","aromatics"],sc:["日常"],tm:22},
+  {n:"干锅花菜",cs:"湘菜",f:["香辣","咸鲜"],mt:"花菜",ty:"veg",cg:"炒",al:["spicy","pork"],sc:["日常","节日"],tm:18},
+  {n:"蒜蓉粉丝金针菇",cs:"家常菜",f:["蒜香","咸鲜"],mt:"金针菇",ty:"veg",cg:"蒸",al:["mushroom","aromatics"],sc:["日常","节日"],tm:18},
+  {n:"白灼芥蓝",cs:"粤菜",f:["清淡","咸鲜"],mt:"芥蓝",ty:"veg",cg:"灼",al:[],sc:["日常","节日"],tm:10},
+  {n:"炝炒豆芽",cs:"家常菜",f:["酸辣","清淡"],mt:"绿豆芽",ty:"veg",cg:"炒",al:["spicy"],sc:["日常"],tm:10},
+  {n:"蒸南瓜",cs:"家常菜",f:["甜香","清淡"],mt:"南瓜",ty:"veg",cg:"蒸",al:[],sc:["日常","节日"],tm:20},
+  {n:"清炒藕片",cs:"家常菜",f:["清淡","酸辣"],mt:"莲藕",ty:"veg",cg:"炒",al:[],sc:["日常"],tm:12}
+];
+
+/* 忌口：点一次「少来」(降权)，点两次「不吃」(剔除) */
+const AVOIDS = [
+  {k:"spicy",l:"辣",d:"辣椒花椒"},
+  {k:"seafood",l:"海鲜河鲜",d:"鱼虾贝"},
+  {k:"redmeat",l:"牛羊肉",d:""},
+  {k:"pork",l:"猪肉",d:""},
+  {k:"offal",l:"内脏血制品",d:""},
+  {k:"nut",l:"花生坚果",d:"含芝麻"},
+  {k:"aromatics",l:"葱姜蒜",d:"重辛香"},
+  {k:"mushroom",l:"菌菇",d:""},
+  {k:"soy",l:"豆制品",d:""},
+  {k:"egg",l:"蛋类",d:""},
+  {k:"nocold",l:"不吃凉菜",d:"名额给热菜"}
+];
+
+const FLAVORS = ["香辣","麻辣","咸鲜","酸甜","酱香","清淡","蒜香","酸辣","孜然","甜香"];
+const CUISINES = ["不限","家常菜","川菜","湘菜","粤菜","淮扬菜","浙菜","鲁菜","京菜","东北菜","西北菜","云贵菜","徽菜","闽菜"];
+const SCENES = [
+  {k:"年夜饭",ico:"🧨",t:"年夜饭",d:"双数上桌，鱼鸡必备，附备菜时间表",tag:"年前热门"},
+  {k:"日常",ico:"🍚",t:"日常",d:"家常快手，荤素均衡，不剩菜"},
+  {k:"节日",ico:"🧧",t:"节日",d:"有鱼有肉，双数上桌，硬菜撑排面"},
+  {k:"纪念日",ico:"🕯️",t:"纪念日",d:"精致少而好，重质不重量"}
+];
+
+/* 年夜饭必备项：寓意 + 判定 */
+const NY_MUST = [
+  {k:"fish",   l:"年年有余", test:d => /鱼/.test(d.mt) && d.ty !== "cold" && !/酸菜|水煮|酸汤|剁椒鱼头/.test(d.n),
+                alt:d => /鱼/.test(d.mt) && d.ty !== "cold"},
+  {k:"chicken",l:"大吉大利", test:d => /三黄鸡|童子鸡|乌鸡/.test(d.mt)},
+  {k:"hero",   l:"硬菜压桌", test:d => d.ty === "meat" && d.big && !/鱼/.test(d.mt)},
+  {k:"red",    l:"红红火火", test:d => /红烧|糖醋|油焖|东坡|锅包|荔枝|香辣蟹|肘子|扣肉/.test(d.n)},
+  {k:"sweet",  l:"甜甜蜜蜜", test:d => d.f.includes("甜香") || /蜜汁|松仁玉米/.test(d.n)},
+  {k:"veg",    l:"清爽解腻", test:d => d.ty === "veg"}
+];
+const PROFILES = [
+  {k:"vegan",l:"全素",d:"不含肉蛋"},
+  {k:"halal",l:"清真",d:"无猪肉无料酒"},
+  {k:"light",l:"减脂",d:"少油少糖"},
+  {k:"family",l:"有老有小",d:"减辣增软"}
+];
+const STEP_NAMES = ["场景","人数","菜量","忌口","风味","菜系","加餐"];
+
+/* 主食 / 汤 / 甜品：单独模块，不计入菜量 */
+const EXTRAS = [
+  /* 主食 */
+  {n:"韭菜猪肉饺子",cat:"staple",mt:"面粉、猪肉馅",f:["咸鲜"],al:["pork","aromatics"],sc:["年夜饭","节日","日常"],sym:"更岁交子",unit:"个",per:8},
+  {n:"白菜猪肉饺子",cat:"staple",mt:"面粉、猪肉馅、白菜",f:["咸鲜"],al:["pork"],sc:["年夜饭","节日","日常"],sym:"更岁交子",unit:"个",per:8},
+  {n:"三鲜饺子",cat:"staple",mt:"面粉、虾仁、鸡蛋",f:["咸鲜"],al:["seafood","egg"],sc:["年夜饭","节日"],sym:"更岁交子",unit:"个",per:8},
+  {n:"炒年糕",cat:"staple",mt:"年糕、肉丝、白菜",f:["咸鲜","酱香"],al:["pork","soy"],sc:["年夜饭","节日"],sym:"年年高",unit:"碗",per:1},
+  {n:"红糖年糕",cat:"staple",mt:"年糕",f:["甜香"],al:[],sc:["年夜饭","节日"],sym:"年年高",unit:"份",per:0.6},
+  {n:"黑芝麻汤圆",cat:"staple",mt:"糯米粉、黑芝麻",f:["甜香"],al:["nut"],sc:["年夜饭","节日"],sym:"团团圆圆",unit:"个",per:5},
+  {n:"白米饭",cat:"staple",mt:"大米",f:["清淡"],al:[],sc:["日常","节日","纪念日","年夜饭"],unit:"碗",per:1},
+  {n:"杂粮饭",cat:"staple",mt:"糙米、小米",f:["清淡"],al:[],sc:["日常"],unit:"碗",per:1},
+  {n:"葱油拌面",cat:"staple",mt:"面条",f:["咸鲜","蒜香"],al:["aromatics","soy"],sc:["日常"],unit:"碗",per:1},
+  {n:"蛋炒饭",cat:"staple",mt:"米饭、鸡蛋",f:["咸鲜"],al:["egg"],sc:["日常"],unit:"碗",per:1},
+  {n:"手工花卷",cat:"staple",mt:"面粉",f:["清淡"],al:[],sc:["日常","年夜饭"],unit:"个",per:1.5},
+  {n:"春卷",cat:"staple",mt:"春卷皮、猪肉馅",f:["咸鲜"],al:["pork"],sc:["年夜饭","节日"],sym:"迎春",unit:"个",per:2},
+  {n:"葱油饼",cat:"staple",mt:"面粉",f:["咸鲜"],al:["aromatics"],sc:["日常"],unit:"个",per:1},
+  /* 汤 */
+  {n:"番茄蛋汤",cat:"soup",mt:"番茄、鸡蛋",f:["清淡","酸甜"],al:["egg"],sc:["日常","节日","纪念日","年夜饭"],unit:"碗",per:1},
+  {n:"紫菜蛋花汤",cat:"soup",mt:"紫菜、鸡蛋",f:["清淡"],al:["egg"],sc:["日常"],unit:"碗",per:1},
+  {n:"冬瓜排骨汤",cat:"soup",mt:"排骨、冬瓜",f:["清淡"],al:["pork"],sc:["日常"],unit:"碗",per:1},
+  {n:"玉米排骨汤",cat:"soup",mt:"排骨、玉米",f:["清淡","甜香"],al:["pork"],sc:["日常","节日"],unit:"碗",per:1},
+  {n:"萝卜牛腩汤",cat:"soup",mt:"牛腩、白萝卜",f:["咸鲜"],al:["redmeat"],sc:["日常","节日"],unit:"碗",per:1},
+  {n:"酸萝卜老鸭汤",cat:"soup",mt:"老鸭、酸萝卜",f:["酸辣","咸鲜"],al:[],sc:["节日","年夜饭"],sym:"压得住",unit:"碗",per:1},
+  {n:"鲫鱼豆腐汤",cat:"soup",mt:"鲫鱼、豆腐",f:["咸鲜","清淡"],al:["seafood","soy"],sc:["日常","节日"],unit:"碗",per:1},
+  {n:"酸辣汤",cat:"soup",mt:"豆腐、鸡蛋、木耳",f:["酸辣"],al:["spicy","egg","soy","mushroom"],sc:["日常"],unit:"碗",per:1},
+  {n:"菌菇鸡汤",cat:"soup",mt:"土鸡、菌菇",f:["清淡"],al:["mushroom"],sc:["日常","节日","纪念日","年夜饭"],unit:"碗",per:1},
+  {n:"莲藕排骨汤",cat:"soup",mt:"排骨、莲藕",f:["清淡"],al:["pork"],sc:["日常","节日"],unit:"碗",per:1},
+  {n:"全家福砂锅",cat:"soup",mt:"虾、鱼丸、白菜",f:["咸鲜"],al:["seafood","egg"],sc:["年夜饭"],sym:"团圆美满",unit:"锅",per:0.15},
+  {n:"罗宋汤",cat:"soup",mt:"牛腩、番茄、土豆",f:["酸甜"],al:["redmeat"],sc:["日常","纪念日"],unit:"碗",per:1},
+  /* 甜品 */
+  {n:"八宝饭",cat:"sweet",mt:"糯米、豆沙、坚果",f:["甜香"],al:["nut"],sc:["年夜饭","节日"],sym:"五谷丰登",unit:"份",per:0.5},
+  {n:"拔丝地瓜",cat:"sweet",mt:"地瓜",f:["甜香"],al:[],sc:["节日","年夜饭"],unit:"份",per:0.5},
+  {n:"红豆沙",cat:"sweet",mt:"红豆",f:["甜香"],al:[],sc:["日常","节日"],unit:"碗",per:0.8},
+  {n:"桂花糖藕",cat:"sweet",mt:"莲藕、糯米",f:["甜香"],al:[],sc:["节日","纪念日","年夜饭"],sym:"路路通",unit:"份",per:0.5},
+  {n:"银耳雪梨羹",cat:"sweet",mt:"银耳、雪梨",f:["甜香","清淡"],al:[],sc:["日常","节日"],unit:"碗",per:0.8},
+  {n:"酒酿圆子",cat:"sweet",mt:"酒酿、小圆子",f:["甜香","酒香"],al:[],sc:["节日","年夜饭","纪念日"],sym:"团团圆圆",unit:"碗",per:0.8},
+  {n:"双皮奶",cat:"sweet",mt:"牛奶、鸡蛋",f:["甜香"],al:["egg"],sc:["日常","纪念日"],unit:"碗",per:0.8},
+  {n:"杨枝甘露",cat:"sweet",mt:"芒果、西柚、椰浆",f:["甜香"],al:[],sc:["纪念日","日常"],unit:"碗",per:0.8},
+  {n:"冰糖炖雪梨",cat:"sweet",mt:"雪梨",f:["甜香"],al:[],sc:["日常"],unit:"碗",per:0.8},
+  {n:"水果拼盘",cat:"sweet",mt:"时令水果",f:["清淡"],al:[],sc:["日常","节日","纪念日","年夜饭"],sym:"甜甜蜜蜜",unit:"份",per:0.5},
+  {n:"桃胶银耳羹",cat:"sweet",mt:"桃胶、银耳",f:["甜香"],al:[],sc:["日常","纪念日"],unit:"碗",per:0.8}
+];
+const EXTRA_CAT = {staple:"主食", soup:"汤", sweet:"甜品"};
+const EXTRA_CAP = {staple:2, soup:1, sweet:1};
+
+/* =========================================================
+   状态
+   ========================================================= */
+const state = {
+  step:0, scene:null, people:4,
+  elder:false, child:false, vegan:false, halal:false, light:false,
+  cold:0, hot:0, quota:{meat:0,half:0,veg:0},
+  avoid:{}, flavors:[], cuisine:"不限",
+  menu:{cold:[],hot:[]}, locked:[], extras:[], note:""
+};
+
+/* 食材分组的粗判（用于去重与采购归类） */
+function grp(d){
+  const s = d.mt.split(/[、\/]/)[0].trim();
+  if (/虾|蟹|贝|蜇/.test(s)) return "shrimp";
+  if (/鱼|鲈|鳜/.test(s)) return "fish";
+  if (/牛|百叶|毛肚/.test(s)) return "beef";
+  if (/羊/.test(s)) return "lamb";
+  if (/鸭|鹅/.test(s)) return "duck";
+  if (/鸡/.test(s)) return "chicken";
+  if (/猪|五花|里脊|排骨|大肠|腊|肉末|肉片|前腿肉/.test(s)) return "pork";
+  if (/蛋/.test(s)) return "egg";
+  if (/豆腐|腐竹|豆干/.test(s)) return "tofu";
+  if (/菇|蘑|木耳|菌/.test(s)) return "mushroom";
+  return "veg";
+}
+const ANIMAL = ["shrimp","fish","beef","lamb","duck","chicken","pork"];
+
+/* =========================================================
+   菜量 & 结构
+   ========================================================= */
+function planCounts(n, scene){
+  /* 年夜饭：整体双数，按人数给 8/10/12/14 道 */
+  if (scene === "年夜饭") {
+    let total = Math.min(14, Math.max(8, n + 2));
+    if (total % 2 === 1) total++;
+    let cold = Math.min(6, Math.max(2, Math.round(total * 0.25)));
+    return {cold, hot: total - cold};
+  }
+  let cold = Math.min(6, Math.max(1, Math.ceil(n/2)));
+  let bonus = scene === "日常" ? (n <= 3 ? 1 : 0) : (n <= 3 ? 2 : 1);
+  let hot = Math.min(10, Math.max(2, n + bonus));
+  if (n === 1) { cold = 1; hot = 2; }
+  /* 节日讲究双数 */
+  if (scene === "节日") {
+    if ((cold + hot) % 2 === 1) { if (hot < 10) hot++; else if (cold < 8) cold++; }
+  }
+  return {cold, hot};
+}
+function planQuota(hot, scene){
+  if (scene === "年夜饭") {
+    let meat = Math.max(2, Math.round(hot * 0.45));
+    let veg  = Math.max(1, Math.round(hot * 0.25));
+    let half = hot - meat - veg;
+    while (half < 1) { if (veg > 1) veg--; else meat--; half++; }
+    return {meat, half, veg};
+  }
+  let meat = hot <= 2 ? 1 : Math.max(1, Math.round(hot * 0.3));
+  let veg  = hot <= 2 ? 0 : Math.max(1, Math.round(hot * 0.25));
+  let half = hot - meat - veg;
+  while (half < 1) { if (veg > 1) veg--; else if (meat > 1) meat--; half++; }
+  return {meat, half, veg};
+}
+function refreshPlan(){
+  const p = planCounts(state.people, state.scene || "日常");
+  if (state.avoid.nocold === 2) {
+    state.cold = 0;
+    state.hot = Math.min(10, p.hot + 2);
+  } else {
+    state.cold = p.cold;
+    state.hot = p.hot;
+  }
+  state.quota = planQuota(state.hot, state.scene);
+}
+
+/* =========================================================
+   过滤与打分
+   ========================================================= */
+function hardAvoid(d){
+  for (const k in state.avoid) {
+    if (state.avoid[k] === 2 && k !== "nocold" && d.al.includes(k)) return true;
+  }
+  if (state.vegan && (ANIMAL.includes(grp(d)) || ["egg","pork","redmeat","seafood","offal"].some(k => d.al.includes(k)))) return true;
+  if (state.halal) {
+    if (grp(d) === "pork" || d.al.includes("pork") || /腊|醉|糟|酒|大肠|血/.test(d.n + d.mt)) return true;
+  }
+  return false;
+}
+function softPenalty(d){
+  let p = 0;
+  for (const k in state.avoid) {
+    if (state.avoid[k] === 1 && k !== "nocold" && d.al.includes(k)) p += 5;
+  }
+  return p;
+}
+function basePool(){
+  return DISHES.filter(d => !hardAvoid(d));
+}
+/* 主食 / 汤 / 甜品 */
+function extraPool(){ return EXTRAS.filter(d => !hardAvoid(d)); }
+function extraById(n){ return EXTRAS.find(e => e.n === n); }
+function hashOf(str){ let h = 0; for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 9973; return h; }
+function extraScore(d){
+  let s = 0.5 + (hashOf(d.n) % 13) / 30;   // 固定抖动，保证同一条件下排序稳定
+  if (d.sc.includes(state.scene) || (state.scene === "年夜饭" && d.sc.includes("节日"))) s += 3;
+  d.f.forEach(f => { if (state.flavors.includes(f)) s += 1.5; });
+  if (state.light && d.cat === "sweet") s -= 1.5;
+  if (state.scene === "年夜饭" && /饺子|年糕|汤圆|八宝饭/.test(d.n)) s += 2;
+  return s;
+}
+function extraQty(d){ return Math.max(1, Math.round(d.per * state.people)); }
+function extraQtyText(d){ return extraQty(d) + " " + d.unit; }
+function scoreOf(d, used){
+  let s = Math.random() * 1.3;
+  const fm = d.f.filter(x => state.flavors.includes(x)).length;
+  s += fm * 3.2;
+  if (state.cuisine !== "不限") s += (d.cs === state.cuisine ? 4.5 : -0.7);
+  const sceneHit = d.sc.includes(state.scene) || (state.scene === "年夜饭" && d.sc.includes("节日"));
+  if (sceneHit) s += 1.6;
+  if (state.scene !== "日常" && d.big) s += 1.8;
+  if (state.scene === "年夜饭") {
+    if (d.sym) s += 1.3;
+    if (d.tm >= 100) s += 0.5;
+  }
+  if (state.scene === "纪念日") {
+    if (/大盘|整只|大虾|羊排/.test(d.mt)) s -= 1.2;
+    if (d.f.includes("酸甜") || d.f.includes("清淡")) s += 0.6;
+    if (d.cg === "炸") s -= 1;
+  }
+  if (state.scene === "日常" && d.tm <= 25) s += 1.4;
+  if (state.scene === "日常" && d.tm >= 60) s -= 1.2;
+  if (d.season === SEASON) s += 1.1;
+  if (state.child) {
+    if (d.al.includes("spicy")) s -= 3.6;
+    if (d.f.includes("酸甜") || d.f.includes("甜香") || d.f.includes("清淡")) s += 1;
+  }
+  if (state.elder) {
+    if (d.f.includes("清淡") || ["蒸","炖","煮","灼","焖"].includes(d.cg)) s += 1.3;
+    if (d.cg === "炸" || d.cg === "煸") s -= 1.5;
+  }
+  if (state.light) {
+    if (["蒸","煮","灼","拌","炖"].includes(d.cg) && !d.al.includes("spicy")) s += 1.6;
+    if (["炸","煸","烧","焖"].includes(d.cg)) s -= 2.2;
+    if (d.ty === "veg") s += 0.8;
+  }
+  s -= softPenalty(d);
+  used.forEach(u => {
+    if (grp(u) === grp(d) && grp(d) !== "veg") s -= 4.6;
+    if (u.mt === d.mt) s -= 3.4;
+    if (u.cg === d.cg) s -= 1.1;
+    if (u.f[0] === d.f[0]) s -= 2.3;
+    if (u.cs === d.cs) s -= 0.9;
+    if (u.n === d.n) s -= 99;
+  });
+  return s;
+}
+function pickFrom(pool, count, used){
+  const picked = [];
+  /* 同一桌尽量不出现两道德同一主料组的荤菜 */
+  const dupProtein = d => ANIMAL.includes(grp(d)) && used.some(u => grp(u) === grp(d));
+  for (let i = 0; i < count; i++) {
+    let best = null, bestS = -1e9;
+    const scan = skipDup => {
+      pool.forEach(d => {
+        if (used.some(u => u.n === d.n)) return;
+        if (skipDup && dupProtein(d)) return;
+        const s = scoreOf(d, used);
+        if (s > bestS) { bestS = s; best = d; }
+      });
+    };
+    scan(true);
+    if (!best) scan(false);
+    if (!best) break;
+    picked.push(best); used.push(best);
+  }
+  return picked;
+}
+
+/* =========================================================
+   生成菜单
+   ========================================================= */
+function generate(){
+  const pool = basePool();
+  const used = [];
+  state.note = "";
+
+  const locked = state.locked.map(n => DISHES.find(d => d.n === n)).filter(Boolean).filter(d => !hardAvoid(d));
+  const coldLocked = locked.filter(d => d.ty === "cold");
+  const hotLocked  = locked.filter(d => d.ty !== "cold");
+  locked.forEach(d => used.push(d));
+
+  if (!pool.length) {
+    state.menu = {cold:[], hot:[]};
+    state.note = "当前忌口组合把菜库清空了，建议放宽 1–2 项。";
+    return;
+  }
+
+  /* 名额：先扣掉已锁菜占的位置 */
+  let coldN = Math.max(0, state.cold - coldLocked.length);
+  let q = {...state.quota};
+  hotLocked.forEach(d => { if (q[d.ty] > 0) q[d.ty]--; });
+
+  const coldPool = pool.filter(d => d.ty === "cold" && !locked.some(l => l.n === d.n));
+  let colds = pickFrom(coldPool, Math.min(coldN, coldPool.length), used);
+
+  /* 池子不够时把名额顺延到别的类别 */
+  const avail = ty => pool.filter(d => d.ty === ty && !used.some(u => u.n === d.n)).length;
+  let meatN = Math.min(q.meat, avail("meat"));
+  let halfN = Math.min(q.half, avail("half"));
+  let vegN  = Math.min(q.veg,  avail("veg"));
+  let need = state.hot - hotLocked.length;
+  let got  = meatN + halfN + vegN;
+  if (got < need) {
+    const more = need - got;
+    const extraVeg  = Math.min(more, avail("veg")  - vegN);
+    vegN += extraVeg;
+    const extraHalf = Math.min(more - extraVeg, avail("half") - halfN);
+    halfN += extraHalf;
+    const extraMeat = Math.min(more - extraVeg - extraHalf, avail("meat") - meatN);
+    meatN += extraMeat;
+  }
+
+  const meats  = pickFrom(pool.filter(d => d.ty === "meat"), meatN, used);
+  const halves = pickFrom(pool.filter(d => d.ty === "half"), halfN, used);
+  const vegs   = pickFrom(pool.filter(d => d.ty === "veg"),  vegN,  used);
+
+  let hot = hotLocked.concat(meats, halves, vegs);
+  const rank = {meat:0, half:1, veg:2};
+  hot.sort((a,b) => (rank[a.ty] ?? 0) - (rank[b.ty] ?? 0));
+
+  /* 节日：必须有一道整鱼硬菜 */
+  if (state.scene === "节日" && !hot.some(d => d.ty === "meat" && /鱼/.test(d.mt))) {
+    const fish = pool.filter(d => d.ty === "meat" && /鱼/.test(d.mt) && !used.some(u => u.n === d.n))
+                     .sort((a,b) => scoreOf(b,used) - scoreOf(a,used))[0];
+    if (fish) {
+      const idx = hot.map((d,i)=>({d,i})).filter(x => x.d.ty === "meat" && !state.locked.includes(x.d.n))
+                     .map(x=>x.i).pop();
+      if (idx !== undefined) { hot.splice(idx, 1, fish); }
+      else hot.push(fish);
+    }
+  }
+
+  /* 年夜饭：补齐「鱼、鸡、硬菜、红亮、甜口、素」六项寓意 */
+  if (state.scene === "年夜饭") {
+    hot = ensureNY(hot, pool, colds);
+    hot.sort((a,b) => (rank[a.ty] ?? 0) - (rank[b.ty] ?? 0));
+  }
+
+  state.menu = {cold: coldLocked.concat(colds), hot};
+
+  /* 说明 */
+  if (state.cuisine !== "不限") {
+    const fit = pool.filter(d => d.cs === state.cuisine).length;
+    if (fit < 3) state.note = "「" + state.cuisine + "」在现有忌口下只剩 " + fit + " 道可选，已用相近风味补足。";
+  }
+  if (state.vegan) state.note = state.note || "全素模式：只从素菜与素凉菜里挑，蛋白质靠豆制品和菌菇补。";
+  if (state.halal) state.note = state.note || "清真模式：已排除猪肉、内脏与含料酒的菜。";
+  if (state.scene === "年夜饭") {
+    const noFish = !hot.some(d => /鱼/.test(d.mt));
+    const nyNote = state.vegan
+      ? "全素年夜饭：鱼、鸡的寓意位由菌菇和豆制品顶上，可按习俗补一道素仿荤。"
+      : (noFish
+        ? "因海鲜忌口没有安排整鱼，可按习俗另备一道鱼形点心应景。"
+        : "年夜饭按双数上桌；鱼要整条、留头留尾，寓意年年有余。");
+    state.note = state.note ? state.note + " " + nyNote : nyNote;
+  }
+}
+
+/* 年夜饭必备项补齐：缺哪项就替换掉最弱的一道非锁定菜 */
+function ensureNY(hot, pool, colds){
+  const table = () => hot.concat(colds || []);
+  const cand = pool.filter(d => d.ty !== "cold");
+  NY_MUST.forEach(m => {
+    if (table().some(m.test)) return;
+    if (m.k === "fish" && state.avoid.seafood === 2) return;
+    let list = cand.filter(d => m.test(d) && !hot.some(h => h.n === d.n) && !state.locked.includes(d.n));
+    if (!list.length && m.alt) list = cand.filter(d => m.alt(d) && !hot.some(h => h.n === d.n) && !state.locked.includes(d.n));
+    if (!list.length) return;
+    list.sort((a,b) => scoreOf(b, hot) - scoreOf(a, hot));
+    let best = -1, low = 1e9;
+    /* 已有“勉强满足”的同类菜（比如切片鱼）就顶掉它，避免一桌两条鱼 */
+    if (m.alt) {
+      best = hot.findIndex(d => m.alt(d) && !m.test(d) && !state.locked.includes(d.n));
+      if (best >= 0) { hot[best] = list[0]; return; }
+    }
+    hot.forEach((d, i) => {
+      if (state.locked.includes(d.n)) return;
+      const sole = NY_MUST.some(mm => mm.test(d) && !hot.some((o, j) => j !== i && mm.test(o)));
+      if (sole) return;
+      const s = scoreOf(d, hot.filter((_, j) => j !== i));
+      if (s < low) { low = s; best = i; }
+    });
+    if (best >= 0) hot[best] = list[0];
+  });
+  return hot;
+}
+
+/* =========================================================
+   采购清单（按人数换算用量）
+   ========================================================= */
+const ING = {
+  "五花肉":{p:90},"猪里脊":{p:90},"猪肋排":{p:150},"猪前腿肉":{p:100},"猪大肠":{p:120},"猪肉末":{p:50},"肉片":{p:60},"猪耳":{p:50},
+  "牛腩":{p:110},"牛里脊":{p:100},"牛腱":{p:80},"牛肉":{p:90},"黄牛肉":{p:100},"牛百叶":{p:80},"毛肚":{p:80},"牛肉末":{p:40},
+  "羊肉":{p:120},"羊腿肉":{p:120},"羊排":{u:"条",p:0.25,w:1},
+  "三黄鸡":{u:"只",p:1,w:1},"童子鸡":{u:"只",p:1,w:1},"乌鸡":{u:"只",p:1,w:1},"鸡肉":{p:100},"鸡胸肉":{p:90},"鸡腿肉":{p:100},
+  "鸡中翅":{u:"个",p:2},"鸡爪":{p:100},"鸭掌":{p:80},"鸭血":{p:80},"猪肘":{u:"只",p:1,w:1},
+  "梅干菜":{p:25},"扇贝":{u:"只",p:2},"玉米":{p:80},"松仁":{p:15},
+  "生菜":{p:60},"紫甘蓝":{p:50},
+  "鲈鱼":{u:"条",p:0.22,w:1},"草鱼":{u:"条",p:0.25,w:1},"桂鱼":{u:"条",p:0.22,w:1},"鳜鱼":{u:"条",p:0.22,w:1},"多宝鱼":{u:"条",p:0.25,w:1},"胖头鱼头":{u:"个",p:0.25,w:1},
+  "基围虾":{p:120},"大虾":{p:120},"虾仁":{p:70},"梭子蟹":{u:"只",p:0.4},"海蜇":{p:60},
+  "鸡蛋":{u:"个",p:1},"咸蛋黄":{u:"个",p:0.5},"皮蛋":{u:"个",p:0.5},
+  "豆腐":{u:"盒",p:0.4},"豆腐、牛肉末":{p:0},
+  "土豆":{p:120},"黄瓜":{p:80},"木耳":{p:20},"海带":{p:40},"花生米":{p:40},"白萝卜":{p:100},"菠菜":{p:100},
+  "西芹":{p:80},"百合":{p:40},"粉条":{p:30},"粉丝":{p:25},"胡萝卜":{p:40},"豇豆":{p:100},"莲藕":{p:100},
+  "香椿":{p:40},"秋葵":{p:100},"拉皮":{p:80},"毛豆":{p:80},"娃娃菜":{u:"颗",p:0.4},"南瓜":{p:100},
+  "西兰花":{p:100},"菜心":{p:100},"香菇":{p:50},"油菜":{p:100},"茄子":{p:120},"包菜":{p:120},"白菜":{p:120},
+  "芦笋":{p:80},"花菜":{p:120},"金针菇":{u:"把",p:0.3},"芥蓝":{p:100},"绿豆芽":{p:100},"番茄":{u:"个",p:0.7},
+  "四季豆":{p:100},"荷兰豆":{p:70},"青椒":{p:40},"蒜苗":{p:30},"韭菜":{p:60},"腊肉":{p:50},"腊肠":{p:50},
+  "榛蘑":{p:25},"时令蔬菜":{p:150}
+};
+const G_ORDER = {meat:0, fish:1, egg:2, veg:3};
+const G_NAME = {meat:"肉禽", fish:"水产", egg:"蛋豆", veg:"蔬菜"};
+function buyList(list){
+  const map = {};
+  list.forEach(d => {
+    d.mt.split(/[、\/]/).forEach(raw => {
+      const k = raw.trim();
+      if (!k) return;
+      const def = ING[k] || {p:120};
+      let g = k === "时令蔬菜" ? "veg" : grp({mt:k});
+      if (["chicken","pork","beef","lamb","duck"].includes(g)) g = "meat";
+      else if (["fish","shrimp"].includes(g)) g = "fish";
+      else if (["egg","tofu"].includes(g)) g = "egg";
+      else g = "veg";
+      /* 整只 / 整条：一道菜一只，人数多才加量 */
+      const qty = def.w ? (state.people >= 10 ? 2 : 1) : def.p * state.people * 1.1;
+      if (!map[k]) map[k] = {n:k, v:0, u:def.u || "g", g};
+      map[k].v += qty;
+    });
+  });
+  const arr = Object.values(map).map(x => {
+    if (x.u === "g") {
+      if (x.v >= 1000) return {...x, txt:(x.v/1000).toFixed(1) + " kg"};
+      return {...x, txt:Math.max(50, Math.round(x.v/50)*50) + " g"};
+    }
+    return {...x, txt:Math.max(1, Math.round(x.v)) + " " + x.u};
+  });
+  arr.sort((a,b) => (G_ORDER[a.g] - G_ORDER[b.g]) || (b.v - a.v));
+  return arr;
+}
+
+/* =========================================================
+   渲染
+   ========================================================= */
+const view = document.getElementById("view");
+const foot = document.getElementById("foot");
+const bars = document.getElementById("bars");
+const back = document.getElementById("back");
+const sheetWrap = document.getElementById("sheetWrap");
+const sheet = document.getElementById("sheet");
+
+function renderBars(){
+  bars.innerHTML = STEP_NAMES.map((_, i) => `<i class="${i <= state.step ? "on" : ""}"></i>`).join("");
+}
+function render(){
+  renderBars();
+  const s = state;
+  back.classList.toggle("hide", s.step === 0);
+  let html = "", cta = "";
+
+  /* ---------- 0 场景 ---------- */
+  if (s.step === 0) {
+    const mem = loadMem();
+    const cny = daysToCNY();
+    html = `
+      <div class="fade">
+        <div class="title">今天这顿，<em>吃什么好</em></div>
+        <p class="desc">先定场合，再定人数和口味，剩下的交给菜库搭配。</p>
+        ${cny !== null && cny <= 90 ? `
+        <div class="cny" data-act="scene" data-v="年夜饭">
+          <span>🧨</span>距除夕还有 <b>${cny}</b> 天<span class="cny-go">先定年夜饭 ›</span>
+        </div>` : ""}
+        ${SCENES.map(sc => `
+          <div class="scene ${s.scene === sc.k ? "on" : ""}" data-act="scene" data-v="${sc.k}">
+            <div class="sc-ico">${sc.ico}</div>
+            <div><div class="sc-t">${sc.t}${sc.tag ? `<span class="tag-hot">${sc.tag}</span>` : ""}</div><div class="sc-d">${sc.d}</div></div>
+          </div>`).join("")}
+        <div class="sect">
+          <div class="sect-h"><b>快捷画像</b><span>可选，一桌特殊需求</span></div>
+          <div class="chips">
+            ${PROFILES.map(p => `<div class="chip ${profileOn(p.k) ? "on" : ""}" data-act="profile" data-v="${p.k}">${p.l}</div>`).join("")}
+          </div>
+          <div class="legend">全素不吃肉蛋 · 清真无猪肉与料酒 · 减脂少油少糖 · 有老有小减辣增软</div>
+        </div>
+        ${mem ? `<div class="sect"><div class="sect-h"><b>沿用上次</b><span>少点四步</span></div>
+          <div class="chip" data-act="restoreMem">${mem.label} → 直接用</div></div>` : ""}
+        <div class="sect">
+          <div class="sect-h"><b>菜库概览</b><span>本版内置</span></div>
+          <div class="stats">
+            <div><b>${DISHES.length}</b><span>道菜</span></div>
+            <div><b>${CUISINES.length - 1}</b><span>个菜系</span></div>
+            <div><b>${AVOIDS.length}</b><span>类忌口</span></div>
+          </div>
+          <div class="flow">场景 → 人数 → 菜量 → 忌口 → 风味 → 菜系 → 一桌菜</div>
+        </div>
+      </div>`;
+    cta = `<button class="btn" data-act="next" ${s.scene ? "" : "disabled"}>${s.scene ? "下一步 · 选人数" : "请先选一个场景"}</button>`;
+  }
+
+  /* ---------- 1 人数 ---------- */
+  if (s.step === 1) {
+    html = `
+      <div class="fade">
+        <div class="title">一共<em>几个人</em>吃</div>
+        <p class="desc">人数决定菜量，也决定要不要照顾老人小孩的口味和咀嚼。</p>
+        <div class="counter">
+          <div class="counter-row">
+            <button class="rnd" data-act="people" data-v="-1">−</button>
+            <div class="num">${s.people}<small>人</small></div>
+            <button class="rnd" data-act="people" data-v="1">+</button>
+          </div>
+          <div class="quick">
+            ${[2,3,4,6,8,10,12].map(n => `<div class="chip ${s.people === n ? "on" : ""}" data-act="peopleSet" data-v="${n}">${n}人</div>`).join("")}
+          </div>
+        </div>
+        <div class="sect">
+          <div class="sect-h"><b>就餐人构成</b><span>选填，影响辣度和软烂</span></div>
+          <div class="chips">
+            <div class="chip ${s.elder ? "on" : ""}" data-act="elder">👵 有老人</div>
+            <div class="chip ${s.child ? "on" : ""}" data-act="child">🧒 有小孩</div>
+          </div>
+          <div class="legend">有老人：少油炸、多蒸炖，菜要软烂好嚼。<br>有小孩：辣菜降权，多配酸甜和清淡。</div>
+        </div>
+      </div>`;
+    cta = `<button class="btn" data-act="next">下一步 · 看菜量</button>`;
+  }
+
+  /* ---------- 2 菜量 ---------- */
+  if (s.step === 2) {
+    const q = s.quota, total = s.cold + s.hot;
+    html = `
+      <div class="fade">
+        <div class="title">建议<em>${total} 道菜</em></div>
+        <p class="desc">按 ${s.people} 人的常规饭量推算，可以上下微调。</p>
+        <div class="plan">
+          <div class="plan-row">
+            <div class="pl-t">凉菜<i>开胃、解腻，可提前做好</i></div>
+            <div class="stepper">
+              <button data-act="cold" data-v="-1">−</button><b>${s.cold}</b><button data-act="cold" data-v="1">+</button>
+            </div>
+          </div>
+          <div class="plan-row">
+            <div class="pl-t">热菜<i>硬菜 + 半荤 + 素菜</i></div>
+            <div class="stepper">
+              <button data-act="hot" data-v="-1">−</button><b>${s.hot}</b><button data-act="hot" data-v="1">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="warn small">这里只算凉菜和热菜，<b>主食、汤、甜品不计入</b>；走到下一步「加餐」可以单独加，按需点，别过量。</div>
+        <div class="struct">
+          <div class="st"><b>${q.meat}</b><span>硬菜</span></div>
+          <div class="st"><b>${q.half}</b><span>半荤</span></div>
+          <div class="st"><b>${q.veg}</b><span>素菜</span></div>
+        </div>
+        <div class="note">
+          ${s.scene === "年夜饭"
+            ? `年夜饭总菜数取双数（8 / 10 / 12 / 14），凉菜约占四分之一；荤菜占比提到 45%，鱼、鸡、硬菜、甜口、素菜各有位置。<br>菜数按 ${s.people} 人给到 ${total} 道，人多可手动加到 14。`
+            : `凉菜 = 人数 ÷ 2 向上取整（≤6）；热菜 = 人数（节日 / 纪念日 +1，≤10）${s.scene === "节日" ? "，且总菜数取双数" : ""}。<br>结构：硬菜约 30%、素菜约 25%，其余半荤，避免一桌全是肉或全是菜。`}
+        </div>
+        <div class="sect">
+          <div class="sect-h"><b>上菜节奏</b><span>做起来不手忙脚乱</span></div>
+          <div class="order">
+            <div><i>1</i><b>凉菜</b><span>提前 1–2 小时做好冷藏</span></div>
+            <div><i>2</i><b>硬菜</b><span>炖焖类先下锅，出锅前再炒</span></div>
+            <div><i>3</i><b>半荤</b><span>灶上空出来就炒</span></div>
+            <div><i>4</i><b>素菜</b><span>最后 10 分钟快炒上桌</span></div>
+          </div>
+        </div>
+      </div>`;
+    cta = `<button class="btn ghost" data-act="resetPlan">恢复推荐</button><button class="btn" data-act="next">下一步 · 忌口</button>`;
+  }
+
+  /* ---------- 3 忌口 ---------- */
+  if (s.step === 3) {
+    const pool = basePool();
+    const left = pool.length;
+    const cut = DISHES.length - left;
+    const soft = DISHES.filter(d => softPenalty(d) > 0 && !hardAvoid(d)).length;
+    html = `
+      <div class="fade">
+        <div class="title">有没有<em>忌口</em></div>
+        <p class="desc">点一次「少来」只降权，点两次「不吃」直接剔除——过敏请点两次。</p>
+        <div class="chips">
+          ${AVOIDS.map(a => {
+            const lv = s.avoid[a.k] || 0;
+            const cls = lv === 2 ? "hard" : (lv === 1 ? "soft" : "");
+            return `<div class="chip ${cls}" data-act="avoid" data-v="${a.k}">${a.l}${a.d ? `<span class="cnt">${a.d}</span>` : ""}</div>`;
+          }).join("")}
+        </div>
+        <div class="stats" style="margin-top:16px">
+          <div><b>${left}</b><span>仍可选</span></div>
+          <div><b>${cut}</b><span>已剔除</span></div>
+          <div><b>${soft}</b><span>已降权</span></div>
+        </div>
+        <div class="note">「不吃凉菜」会把凉菜名额自动并进热菜，总菜量不变。剔除按食材整道判断，不会漏配菜。</div>
+      </div>`;
+    cta = `<button class="btn ghost" data-act="avoidClear">清空</button><button class="btn" data-act="next">下一步 · 风味</button>`;
+  }
+
+  /* ---------- 4 风味 ---------- */
+  if (s.step === 4) {
+    html = `
+      <div class="fade">
+        <div class="title">爱吃什么<em>风味</em></div>
+        <p class="desc">选 1–3 个最爱，推荐优先命中；一个不选就按场景均衡搭配。</p>
+        <div class="chips">
+          ${FLAVORS.map(f => `<div class="chip ${s.flavors.includes(f) ? "on" : ""}" data-act="flavor" data-v="${f}">${f}</div>`).join("")}
+        </div>
+        <div class="note">风味只做加分不做过滤，否则一选就只剩几道菜。最多记 3 个。</div>
+      </div>`;
+    cta = `<button class="btn" data-act="next">下一步 · 菜系</button>`;
+  }
+
+  /* ---------- 5 菜系 ---------- */
+  if (s.step === 5) {
+    const pool = basePool();
+    html = `
+      <div class="fade">
+        <div class="title">想吃什么<em>菜系</em></div>
+        <p class="desc">括号里是当前忌口下还剩多少道可选。</p>
+        <div class="chips">
+          ${CUISINES.map(c => {
+            const cnt = c === "不限" ? pool.length : pool.filter(d => d.cs === c).length;
+            const dim = c !== "不限" && cnt === 0;
+            return `<div class="chip ${s.cuisine === c ? "on" : ""}${dim ? " dim" : ""}" ${dim ? "" : `data-act="cuisine" data-v="${c}"`}>${c}<span class="cnt">${cnt}</span></div>`;
+          }).join("")}
+        </div>
+        <div class="note">菜系只作偏好，一道不合也没关系，系统会保证荤素结构完整。</div>
+      </div>`;
+    cta = `<button class="btn" data-act="next">生成菜单</button>`;
+  }
+
+  /* ---------- 6 加餐 ---------- */
+  if (s.step === 6) {
+    const pool = extraPool();
+    const block = cat => {
+      const list = pool.filter(d => d.cat === cat).sort((a,b) => extraScore(b) - extraScore(a)).slice(0,6);
+      const cap = EXTRA_CAP[cat];
+      const chosen = s.extras.map(extraById).filter(e => e && e.cat === cat).length;
+      return `
+      <div class="sect">
+        <div class="sect-h"><b>${EXTRA_CAT[cat]}</b><span>最多 ${cap} 道 · 已选 ${chosen}</span></div>
+        <div class="chips">
+          ${list.map(d => `<div class="chip ${s.extras.includes(d.n) ? "on" : ""}" data-act="extra" data-v="${d.n}">${d.n}${d.sym ? `<span class="cnt">${d.sym}</span>` : ""}</div>`).join("")}
+        </div>
+      </div>`;
+    };
+    html = `
+      <div class="fade">
+        <div class="title">再<em>加点主食</em>吗</div>
+        <p class="desc">主食、汤、甜品单独列，不加也能直接出菜单。</p>
+        <div class="warn"><b>请酌情添加</b>：这几样不在刚才的 ${s.cold + s.hot} 道菜里算，主食 1–2 道、汤和甜品各 1 道通常就够，点多了容易剩。</div>
+        ${block("staple")}${block("soup")}${block("sweet")}
+        <div class="note">饺子按每人 8–10 个估；汤一桌一锅就够；甜品主要图个收尾，别和大菜抢肚子。</div>
+      </div>`;
+    cta = `<button class="btn ghost" data-act="clearExtras">都不加</button><button class="btn" data-act="next">${s.extras.length ? "生成菜单 · 另加 " + s.extras.length + " 道" : "生成菜单"}</button>`;
+  }
+
+  /* ---------- 7 结果 ---------- */
+  if (s.step === 7) {
+    const all = s.menu.cold.concat(s.menu.hot);
+    const act = {meat:0, half:0, veg:0};
+    s.menu.hot.forEach(d => { act[d.ty] = (act[d.ty] || 0) + 1; });
+    const tm = all.length ? Math.max(...all.map(d => d.tm)) : 0;
+    const total = all.length;
+
+    if (!total) {
+      html = `<div class="empty"><div>🍽️</div>当前条件下没有可推荐的菜<br>回上一步放宽忌口或菜系试试</div>`;
+      cta = `<button class="btn" data-act="back">返回调整</button>`;
+    } else {
+      const buy = buyList(all);
+      const ext = s.extras.map(extraById).filter(Boolean);
+      const groups = ["meat","fish","egg","veg"].filter(g => buy.some(b => b.g === g));
+      html = `
+      <div class="fade">
+        <div class="res-top">
+          <div class="res-scene">${s.scene}<span>${s.people} 人 · ${total} 道菜</span></div>
+          <div class="res-meta">凉菜 ${s.menu.cold.length} · 热菜 ${s.menu.hot.length}<br>最长单菜 ${tm} 分钟</div>
+        </div>
+        <div class="flags">
+          ${s.vegan ? "<span>全素</span>" : ""}
+          ${s.halal ? "<span>清真</span>" : ""}
+          ${s.light ? "<span>减脂</span>" : ""}
+          ${s.elder ? "<span>有老人</span>" : ""}
+          ${s.child ? "<span>有小孩</span>" : ""}
+          ${s.scene === "节日" || s.scene === "年夜饭" ? "<span>双数上桌</span>" : ""}
+          ${s.locked.length ? `<span class="lock">已锁 ${s.locked.length} 道</span>` : ""}
+        </div>
+        ${s.scene === "年夜饭" ? `
+        <div class="must">
+          <div class="must-h">寓意清单 · 缺哪项会自动补</div>
+          <div class="must-list">
+            ${NY_MUST.map(m => {
+              const ok = all.some(d => m.test(d) || (m.alt && m.alt(d)));
+              return `<span class="${ok ? "ok" : "miss"}">${ok ? "✓" : "–"} ${m.l}</span>`;
+            }).join("")}
+          </div>
+        </div>` : ""}
+        <div class="sum ${s.scene === "年夜饭" ? "ny" : ""}">
+          <div class="sum-h">这一桌的思路</div>
+          <div class="sum-t">
+            <b>${act.meat}</b> 道硬菜压场 · <b>${act.half}</b> 道半荤过渡 · <b>${act.veg}</b> 道素菜解腻${topFlavors(all) ? `；口味以 <b>${topFlavors(all)}</b> 为主` : ""}。
+            ${s.elder ? "已偏向清淡、软烂的菜，照顾长辈。" : ""}
+            ${s.child ? "辣度已压低，多配酸甜和清淡。" : ""}
+            ${s.light ? "少油少糖，多蒸煮。" : ""}
+          </div>
+          <div class="sum-k">
+            <div><b>${s.menu.cold.length}</b>凉菜</div>
+            <div><b>${s.menu.hot.length}</b>热菜</div>
+            <div><b>${buy.length}</b>种食材</div>
+            <div><b>${tm}</b>分钟</div>
+          </div>
+        </div>
+        ${s.note ? `<div class="note">${s.note}</div>` : ""}
+
+        ${s.menu.cold.length ? `
+          <div class="sec-h"><b>凉菜</b><i>${s.menu.cold.length}</i><em>提前做</em></div>
+          ${s.menu.cold.map((d,i) => dishHTML(d, i, "cold")).join("")}` : ""}
+
+        <div class="sec-h"><b>热菜</b><i>${s.menu.hot.length}</i><em>按上菜顺序</em></div>
+        ${s.menu.hot.map((d,i) => dishHTML(d, i + s.menu.cold.length, "hot")).join("")}
+
+        ${ext.length ? `
+        <div class="sec-h"><b>另加</b><i>${ext.length}</i><em>不计入 ${total} 道菜</em></div>
+        ${ext.map((d,i) => `
+          <div class="dish extra">
+            <div class="d-idx">+${i + 1}</div>
+            <div class="d-main">
+              <div class="d-name">${d.n}<span class="d-cs">${EXTRA_CAT[d.cat]}</span></div>
+              <div class="d-meta"><span>${d.mt}</span><span>约 ${extraQtyText(d)}</span>${d.sym ? `<span>🧧 ${d.sym}</span>` : ""}</div>
+            </div>
+            <div class="d-acts"><button class="mini" data-act="dropExtra" data-n="${d.n}">去掉</button></div>
+          </div>`).join("")}
+        <div class="warn small">请酌情添加：这几样没算进菜量，主食够吃、汤一锅、甜品一份就停，点多了容易剩。</div>` : ""}
+
+        <div class="sec-h"><b>采购清单</b><em>按 ${s.people} 人换算</em></div>
+        <details class="buy" open>
+          <summary>${buy.length} 种食材 · 已含约 10% 余量</summary>
+          ${groups.map(g => `
+            <div class="buy-g">
+              <h5>${G_NAME[g]}</h5>
+              <div class="buy-list">
+                ${buy.filter(b => b.g === g).map(b => `<span>${b.n}<b>${b.txt}</b></span>`).join("")}
+              </div>
+            </div>`).join("")}
+          ${ext.length ? `
+          <div class="buy-g">
+            <h5>主食 · 汤 · 甜品</h5>
+            <div class="buy-list">
+              ${ext.map(d => `<span>${d.n}<b>${extraQtyText(d)}</b></span>`).join("")}
+            </div>
+          </div>` : ""}
+          <div class="buy-note">用量按人数估算，重口菜可按口味增减；油盐酱醋等调料未计入。</div>
+        </details>
+        ${s.scene === "年夜饭" ? `
+        <div class="sec-h"><b>备菜时间表</b><em>照着做不慌</em></div>
+        <div class="prep">
+          ${prepPlan(all).map(p => `<div><b>${p.k}</b><div class="prep-d">${p.list.map(d => d.n).join("、")}</div></div>`).join("")}
+        </div>` : ""}
+        <div class="note">想留住某道菜就点「锁」，之后换菜、换一桌都不会动它。</div>
+      </div>`;
+      cta = `<button class="btn ghost" data-act="copy">复制菜单</button><button class="btn" data-act="regen">换一桌</button>`;
+    }
+  }
+
+  view.innerHTML = html;
+  foot.innerHTML = cta;
+  view.scrollTop = 0;
+}
+
+function profileOn(k){
+  if (k === "family") return state.elder && state.child;
+  return state[k];
+}
+function dishHTML(d, i, group){
+  const idx = String(i + 1).padStart(2, "0");
+  const locked = state.locked.includes(d.n);
+  return `
+  <div class="dish ${locked ? "locked" : ""}">
+    <div class="d-idx">${idx}</div>
+    <div class="d-main">
+      <div class="d-name">${d.n}<span class="d-cs">${d.cs}</span></div>
+      <div class="d-meta"><span>${d.mt}</span><span>${d.cg}</span><span>${d.f.join("·")}</span></div>
+      ${state.scene === "年夜饭" && !locked
+        ? `<div class="d-sym">🧧 ${symOf(d)}</div>`
+        : `<div class="d-why">${locked ? "已锁定 · 不会被换掉" : whyText(d)}</div>`}
+    </div>
+    <div class="d-acts">
+      <button class="mini ${locked ? "on" : ""}" data-act="lock" data-n="${d.n}">${locked ? "已锁" : "锁"}</button>
+      <button class="mini" data-act="swap" data-g="${group}" data-n="${d.n}" ${locked ? "disabled" : ""}>换</button>
+    </div>
+  </div>`;
+}
+function whyText(d){
+  if (state.light && ["蒸","煮","灼","拌","炖"].includes(d.cg)) return "少油做法";
+  if (state.elder && (d.f.includes("清淡") || ["蒸","炖","煮","灼"].includes(d.cg))) return "清淡软和，照顾长辈";
+  if (state.child && !d.al.includes("spicy") && (d.f.includes("酸甜") || d.f.includes("甜香"))) return "小孩也爱吃";
+  if (d.big && d.ty !== "cold" && state.scene !== "日常") return "撑场面的硬菜";
+  const hit = d.f.find(f => state.flavors.includes(f));
+  if (hit) return "对味 · " + hit;
+  if (d.season === SEASON) return "当季正好吃";
+  if (d.ty === "veg") return "解腻的一道素菜";
+  if (d.ty === "cold") return "开胃先上";
+  return "平衡整桌结构";
+}
+function topFlavors(list){
+  const m = {};
+  list.forEach(d => d.f.forEach(f => { m[f] = (m[f] || 0) + 1; }));
+  return Object.keys(m).sort((a,b) => m[b] - m[a]).slice(0, 2).join("、");
+}
+
+/* 除夕倒计时 */
+function daysToCNY(){
+  const eves = ["2027-02-05","2028-01-25","2029-02-12","2030-02-02"];
+  const now = new Date(); now.setHours(0,0,0,0);
+  for (const t of eves) {
+    const d = new Date(t + "T00:00:00");
+    if (d.getTime() >= now.getTime()) return Math.round((d - now) / 86400000);
+  }
+  return null;
+}
+
+/* 年夜饭：寓意 & 备菜阶段 */
+function symOf(d){
+  if (d.sym) return d.sym;
+  if (/鱼/.test(d.mt)) return "年年有余";
+  if (/三黄鸡|童子鸡|乌鸡/.test(d.mt)) return "大吉大利";
+  if (/虾|蟹|扇贝/.test(d.mt)) return "红红火火";
+  if (/丸子|狮子头/.test(d.n)) return "团团圆圆";
+  if (/肘子|扣肉/.test(d.n)) return "招财进宝";
+  if (/藕/.test(d.mt)) return "路路通";
+  if (/玉米|南瓜/.test(d.mt)) return "金玉满堂";
+  if (d.f.includes("甜香")) return "甜甜蜜蜜";
+  if (d.ty === "cold") return "开胃迎春";
+  if (d.ty === "veg") return "清清爽爽";
+  return "圆圆满满";
+}
+function prepPhase(d){
+  if (d.ty === "cold") return "提前 1 天";
+  if (["卤","腌","浸"].includes(d.cg) || d.tm >= 100) return "提前 2 天";
+  if (["炖","焖","烧"].includes(d.cg) || d.tm >= 45) return "提前 1 天";
+  if (["蒸","煮","灼"].includes(d.cg)) return "当天上午";
+  return "开席前 1 小时";
+}
+function prepPlan(list){
+  const order = ["提前 2 天","提前 1 天","当天上午","开席前 1 小时"];
+  const m = {};
+  list.forEach(d => { const k = prepPhase(d); (m[k] = m[k] || []).push(d); });
+  return order.filter(k => m[k]).map(k => ({k, list:m[k]}));
+}
+
+/* =========================================================
+   交互
+   ========================================================= */
+const $ = id => document.getElementById(id);
+function toast(msg){
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("on");
+  clearTimeout(t._tid);
+  t._tid = setTimeout(() => t.classList.remove("on"), 1600);
+}
+
+function goNext(){
+  if (state.step === 0 && !state.scene) return;
+  if (state.step === 1) refreshPlan();
+  if (state.step === 2) state.quota = planQuota(state.hot, state.scene);
+  if (state.step === 3) {
+    if (state.avoid.nocold === 2 && state.cold > 0) {
+      state.hot = Math.min(10, state.hot + state.cold + 1);
+      state.cold = 0;
+    }
+    state.quota = planQuota(state.hot, state.scene);
+  }
+  if (state.step === 5) { state.step = 6; render(); return; }
+  if (state.step === 6) { generate(); saveMem(); state.step = 7; render(); return; }
+  state.step = Math.min(7, state.step + 1);
+  render();
+}
+
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  const act = el.dataset.act, v = el.dataset.v;
+
+  if (act === "scene")      { state.scene = v; render(); }
+  else if (act === "next")  { goNext(); }
+  else if (act === "people"){ state.people = Math.min(12, Math.max(1, state.people + parseInt(v))); render(); }
+  else if (act === "peopleSet"){ state.people = parseInt(v); render(); }
+  else if (act === "elder") { state.elder = !state.elder; render(); }
+  else if (act === "child") { state.child = !state.child; render(); }
+  else if (act === "profile"){ toggleProfile(v); cleanExtras(); render(); }
+  else if (act === "cold")  { state.cold = Math.min(8, Math.max(0, state.cold + parseInt(v))); render(); }
+  else if (act === "hot")   { state.hot = Math.min(14, Math.max(1, state.hot + parseInt(v))); state.quota = planQuota(state.hot, state.scene); render(); }
+  else if (act === "resetPlan"){ refreshPlan(); render(); }
+  else if (act === "avoid") { cycleAvoid(v); cleanExtras(); render(); }
+  else if (act === "avoidClear"){ state.avoid = {}; cleanExtras(); render(); }
+  else if (act === "flavor"){
+    const i = state.flavors.indexOf(v);
+    if (i >= 0) state.flavors.splice(i,1);
+    else { if (state.flavors.length >= 3) state.flavors.shift(); state.flavors.push(v); }
+    render();
+  }
+  else if (act === "cuisine"){ state.cuisine = v; render(); }
+  else if (act === "extra")  { toggleExtra(v); }
+  else if (act === "clearExtras"){ state.extras = []; render(); }
+  else if (act === "dropExtra"){ state.extras = state.extras.filter(n => n !== el.dataset.n); render(); }
+  else if (act === "lock")   { toggleLock(el.dataset.n); }
+  else if (act === "swap")   { openSwap(el.dataset.g, el.dataset.n); }
+  else if (act === "regen")  { generate(); render(); toast("换了一桌，锁定菜保留"); }
+  else if (act === "copy")   { copyMenu(); }
+  else if (act === "back")   { state.step = 6; render(); }
+  else if (act === "restoreMem"){ restoreMem(); }
+  else if (act === "swapMode"){ doSwap(el.dataset.g, el.dataset.n, el.dataset.m); }
+  else if (act === "lockHere"){ toggleLock(el.dataset.n); closeSheet(); }
+  else if (act === "closeSheet"){ closeSheet(); }
+});
+
+back.addEventListener("click", () => {
+  if (state.step === 7) { state.step = 6; render(); return; }
+  state.step = Math.max(0, state.step - 1);
+  render();
+});
+sheetWrap.addEventListener("click", e => { if (e.target === sheetWrap) closeSheet(); });
+
+function cleanExtras(){
+  state.extras = state.extras.filter(n => { const d = extraById(n); return d && !hardAvoid(d); });
+}
+function toggleExtra(name){
+  const d = extraById(name);
+  if (!d) return;
+  const i = state.extras.indexOf(name);
+  if (i >= 0) { state.extras.splice(i, 1); render(); return; }
+  const same = state.extras.map(extraById).filter(e => e && e.cat === d.cat).length;
+  const cap = EXTRA_CAP[d.cat];
+  if (same >= cap) {
+    toast(`${EXTRA_CAT[d.cat]}已经 ${cap} 道了，再加容易剩——请酌情添加`);
+    return;
+  }
+  state.extras.push(name);
+  render();
+}
+function toggleProfile(k){
+  if (k === "family") { const on = state.elder && state.child; state.elder = !on; state.child = !on; return; }
+  state[k] = !state[k];
+}
+function cycleAvoid(k){
+  const cur = state.avoid[k] || 0;
+  if (k === "nocold") { state.avoid[k] = cur === 2 ? 0 : 2; }
+  else { state.avoid[k] = (cur + 1) % 3; }
+  if (!state.avoid[k]) delete state.avoid[k];
+}
+function toggleLock(n){
+  const i = state.locked.indexOf(n);
+  if (i >= 0) { state.locked.splice(i,1); toast("已解锁"); }
+  else { state.locked.push(n); toast("已锁定，换菜时会保留"); }
+  render();
+}
+
+function openSwap(group, name){
+  const d = DISHES.find(x => x.n === name);
+  if (!d) return;
+  sheet.innerHTML = `
+    <h4>把「${d.n}」换掉</h4>
+    <p>想往哪个方向换？系统只找同类菜，保证结构不变。</p>
+    <div class="sheet-list">
+      <div class="sheet-item" data-act="swapMode" data-g="${group}" data-n="${name}" data-m="light"><b>清淡一点</b><span>少辣、蒸煮</span></div>
+      <div class="sheet-item" data-act="swapMode" data-g="${group}" data-n="${name}" data-m="protein"><b>换个主料</b><span>不重样</span></div>
+      <div class="sheet-item" data-act="swapMode" data-g="${group}" data-n="${name}" data-m="nospicy"><b>不要辣</b><span>剔除辣味</span></div>
+      <div class="sheet-item" data-act="swapMode" data-g="${group}" data-n="${name}" data-m="method"><b>换个做法</b><span>换个口感</span></div>
+      <div class="sheet-item" data-act="swapMode" data-g="${group}" data-n="${name}" data-m="random"><b>随机换一个</b><span>交给运气</span></div>
+      <div class="sheet-item" data-act="lockHere" data-n="${name}"><b>锁定这道</b><span>不再被换</span></div>
+    </div>
+    <div class="sheet-cancel" data-act="closeSheet">取消</div>`;
+  sheetWrap.classList.add("on");
+}
+function closeSheet(){ sheetWrap.classList.remove("on"); }
+
+function doSwap(group, name, mode){
+  const arr = group === "cold" ? state.menu.cold : state.menu.hot;
+  const idx = arr.findIndex(d => d.n === name);
+  if (idx < 0) { closeSheet(); return; }
+  const cur = arr[idx];
+  const used = state.menu.cold.concat(state.menu.hot).filter(u => u.n !== name);
+  let cands = basePool().filter(d => d.ty === cur.ty && !used.some(u => u.n === d.n) && !state.locked.includes(d.n));
+  if (!cands.length) {
+    cands = basePool().filter(d => (group === "cold" ? d.ty === "cold" : d.ty !== "cold")
+      && !used.some(u => u.n === d.n) && !state.locked.includes(d.n));
+  }
+  if (mode === "light")   cands = cands.filter(d => !d.al.includes("spicy") && (d.f.includes("清淡") || ["蒸","煮","灼","拌","炖"].includes(d.cg)));
+  if (mode === "nospicy") cands = cands.filter(d => !d.al.includes("spicy"));
+  if (mode === "protein") cands = cands.filter(d => grp(d) !== grp(cur) && !used.some(u => grp(u) === grp(d)));
+  if (mode === "method")  cands = cands.filter(d => d.cg !== cur.cg);
+
+  if (!cands.length) { closeSheet(); toast("这个方向没有合适的替代，换个方向试试"); return; }
+  cands.sort((a,b) => scoreOf(b, used) - scoreOf(a, used));
+  const next = cands[0];
+  arr[idx] = next;
+  closeSheet();
+  render();
+  toast("换成了「" + next.n + "」");
+}
+
+/* 记忆 */
+function saveMem(){
+  try {
+    localStorage.setItem("menuHelper_v2", JSON.stringify({
+      scene: state.scene, people: state.people, avoid: state.avoid,
+      flavors: state.flavors, cuisine: state.cuisine,
+      elder: state.elder, child: state.child, extras: state.extras
+    }));
+  } catch(e){}
+}
+function loadMem(){
+  try {
+    const raw = localStorage.getItem("menuHelper_v2");
+    if (!raw) return null;
+    const m = JSON.parse(raw);
+    if (!m || !m.scene) return null;
+    const hard = Object.keys(m.avoid || {}).filter(k => m.avoid[k] === 2);
+    const label = `${m.people} 人 · ${m.scene}${hard.length ? " · 不吃" + hard.map(k => (AVOIDS.find(a => a.k === k) || {}).l).join("/") : ""}`;
+    return {label, data:m};
+  } catch(e){ return null; }
+}
+function restoreMem(){
+  const mem = loadMem();
+  if (!mem) return;
+  const m = mem.data;
+  state.scene = m.scene; state.people = m.people || 4;
+  state.avoid = m.avoid || {}; state.flavors = m.flavors || [];
+  state.cuisine = m.cuisine || "不限";
+  state.elder = !!m.elder; state.child = !!m.child;
+  state.extras = (m.extras || []).filter(n => extraById(n));
+  refreshPlan();
+  toast("已沿用上次的口味设置");
+  state.step = 1;
+  render();
+}
+
+function copyMenu(){
+  const s = state;
+  let txt = `【${s.scene}菜单 · ${s.people}人 · ${s.menu.cold.length + s.menu.hot.length}道】\n`;
+  if (s.menu.cold.length) txt += `凉菜（${s.menu.cold.length}）：` + s.menu.cold.map(d => d.n).join("、") + "\n";
+  txt += `热菜（${s.menu.hot.length}）：` + s.menu.hot.map(d => d.n).join("、") + "\n";
+  const ext = s.extras.map(extraById).filter(Boolean);
+  if (ext.length) txt += `另加（${ext.length}，不算在菜里）：` + ext.map(d => d.n + " " + extraQtyText(d)).join("、") + "\n";
+  const buy = buyList(s.menu.cold.concat(s.menu.hot));
+  txt += "采购：" + buy.map(b => b.n + " " + b.txt).join("，");
+  if (ext.length) txt += "；主食汤品：" + ext.map(d => d.n + " " + extraQtyText(d)).join("，");
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(txt).then(() => toast("菜单已复制，去群里投票吧")).catch(() => fallbackCopy(txt));
+  } else fallbackCopy(txt);
+}
+function fallbackCopy(txt){
+  const ta = document.createElement("textarea");
+  ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); toast("菜单已复制"); } catch(e){ toast("复制失败，请手动选择文字"); }
+  document.body.removeChild(ta);
+}
+
+/* 启动 */
+refreshPlan();
+render();
+</script>
+</body>
+</html>
