@@ -273,6 +273,34 @@ details.buy[open] summary::after{content:"－"}
   .lib-hit{font-size:9.5px;color:#B23F1F;background:#FBEDE9;border:1px solid #F0CFC4;
     border-radius:4px;padding:0 4px;margin-left:4px}
   .lib-empty{text-align:center;color:var(--sub);font-size:12.5px;padding:40px 0}
+  .lib-ops{display:flex;gap:6px;margin-left:auto}
+  .d-rcp{color:var(--brand)!important;opacity:.75;margin-left:auto}
+  .rcp-wrap{position:absolute;inset:0;background:rgba(36,28,22,.42);display:none;align-items:flex-end;z-index:70;backdrop-filter:blur(2px)}
+  .rcp-wrap.on{display:flex}
+  .rcp{width:100%;height:auto;max-height:86%;background:#FFFDF8;border-radius:22px 22px 0 0;display:flex;flex-direction:column;
+    animation:up .26s cubic-bezier(.2,.8,.3,1);overflow:hidden}
+  .rcp-h{display:flex;align-items:flex-start;gap:10px;padding:18px 18px 12px;border-bottom:1px solid var(--line)}
+  .rcp-t{font-family:"Noto Serif SC",serif;font-size:19px;font-weight:900;line-height:1.3}
+  .rcp-s{font-size:11px;color:var(--sub);margin-top:5px}
+  .rcp-x{margin-left:auto;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--sub);cursor:pointer;flex:0 0 auto}
+  .rcp-b{flex:1 1 auto;min-height:0;overflow-y:auto;padding:14px 18px 18px;-webkit-overflow-scrolling:touch}
+  .rcp-k{font-size:11px;color:var(--gold);letter-spacing:.12em;font-weight:700;margin:14px 0 8px}
+  .rcp-k:first-child{margin-top:0}
+  .rcp-ing{display:flex;flex-wrap:wrap;gap:6px}
+  .rcp-ing span{font-size:11.5px;color:#4B4038;background:#fff;border:1px solid var(--line);
+    border-radius:8px;padding:5px 9px}
+  .rcp-ing span b{font-weight:700;color:var(--brand);margin-left:4px}
+  .rcp-steps{margin:0;padding-left:0;list-style:none;counter-reset:st}
+  .rcp-steps li{position:relative;padding:0 0 12px 26px;font-size:12.5px;line-height:1.75;color:#3D332C}
+  .rcp-steps li::before{counter-increment:st;content:counter(st);position:absolute;left:0;top:2px;width:18px;height:18px;
+    border-radius:50%;background:var(--brand-soft);color:var(--brand);font-size:10px;font-weight:700;
+    display:flex;align-items:center;justify-content:center}
+  .rcp-tip{background:#FFF6E5;border:1px solid #F6D9A8;color:#8A5A14;border-radius:11px;padding:10px 12px;
+    font-size:11.5px;line-height:1.7;margin-top:4px}
+  .rcp-note{font-size:10.5px;color:var(--sub);margin-top:10px;line-height:1.6}
+  .rcp-f{padding:12px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#FFFDF8}
+  .rcp-f .btn{width:100%}
 </style>
 </head>
 <body>
@@ -287,6 +315,7 @@ details.buy[open] summary::after{content:"－"}
   <div class="body" id="view"></div>
   <div class="foot" id="foot"></div>
   <div class="sheet-wrap" id="sheetWrap"><div class="sheet" id="sheet"></div></div>
+  <div class="rcp-wrap" id="rcpWrap"><div class="rcp" id="rcp"></div></div>
   <div class="lib-wrap" id="libWrap">
     <div class="lib-top">
       <div class="lib-title">菜库<b id="libCount"></b></div>
@@ -538,6 +567,99 @@ const EXTRAS = [
   {n:"桃胶银耳羹",cat:"sweet",mt:"桃胶、银耳",f:["甜香"],al:[],sc:["日常","纪念日"],unit:"碗",per:0.8}
 ];
 const EXTRA_CAT = {staple:"主食", soup:"汤", sweet:"甜品"};
+
+/* 精编菜谱：核心菜手写，其余按做法生成 */
+const RECIPES = {
+  "清蒸多宝鱼":{ing:["多宝鱼 1 条","姜丝、葱段","蒸鱼豉油 3 勺","热油 2 勺"],
+    steps:["鱼身两面各划两刀，抹薄盐，鱼腹和刀口塞姜片，静置 10 分钟","水大开后上锅，大火蒸 8 分钟（每 500g 约 6 分钟），关火焖 2 分钟","倒掉盘中腥水，换新葱丝，浇冒烟的热油，沿盘边淋蒸鱼豉油"],
+    tip:"蒸前把盘子一起预热，鱼皮不粘；豉油最后放，早了会压住鲜味。"},
+  "红烧肉":{ing:["五花肉 700 g","冰糖 20 g","生抽 2 勺、老抽半勺","姜片、八角"],
+    steps:["五花肉切 3 cm 方块，冷水下锅焯 3 分钟，捞出擦干","冷锅下冰糖小火炒至枣红，下肉块翻裹糖色","加姜片八角、生抽老抽，倒热水没过肉，小火 50 分钟，最后大火收汁"],
+    tip:"糖色炒到起小泡立刻下肉，深了会苦；收汁时勤翻，别糊底。"},
+  "糖醋排骨":{ing:["猪肋排 700 g","冰糖 25 g","香醋 3 勺","生抽 2 勺、料酒 1 勺"],
+    steps:["排骨冷水下锅焯净血沫，捞出沥干","少油煎至两面微黄，加冰糖炒化裹匀","加生抽、料酒、热水没过一半，小火 25 分钟，起锅前淋香醋收浓"],
+    tip:"醋分两次放——炖时一勺入底味，起锅前一勺提香。"},
+  "可乐鸡翅":{ing:["鸡中翅 10 个","可乐 330 ml","生抽 2 勺","姜片"],
+    steps:["鸡翅两面划两刀，冷水下锅焯 2 分钟，擦干","少油煎至两面金黄，下姜片炒香","倒可乐、生抽，没过鸡翅，中小火 15 分钟收成亮汁"],
+    tip:"只用可乐不加水，收汁到能挂住鸡翅就关火，久了发苦。"},
+  "油焖大虾":{ing:["大虾 600 g","番茄酱 2 勺","糖 1 勺、料酒 1 勺","姜蒜末"],
+    steps:["虾剪须开背去虾线，厨房纸吸干水分","热油下虾，两面各煎 1 分钟至变红出油，盛出","底油炒姜蒜和番茄酱，加糖、料酒、半碗水，回虾焖 3 分钟收汁"],
+    tip:"虾一定要擦干再下锅，才能煎出红亮的虾油。"},
+  "蒜蓉粉丝蒸扇贝":{ing:["扇贝 8 只","龙口粉丝 1 把","蒜末 4 勺","蒸鱼豉油 2 勺"],
+    steps:["粉丝温水泡软，剪短铺在壳底；扇贝肉洗净放回壳内","一半蒜末用温油炒香，与生蒜末混合，铺在贝肉上","水开后大火蒸 6 分钟，出锅淋豉油、撒葱花"],
+    tip:"蒜蓉一半生一半熟，香气才有层次；蒸过头肉会老。"},
+  "梅菜扣肉":{ing:["五花肉 700 g","梅干菜 60 g","生抽 2 勺、老抽 1 勺","冰糖 15 g"],
+    steps:["五花肉整块煮 20 分钟至筷子能插入，捞出趁热抹老抽","皮朝下入油锅炸至起泡（盖锅盖防溅），泡冷水 10 分钟","切厚片皮朝下码碗，铺炒香的梅干菜，加调料，上锅蒸 90 分钟，倒扣装盘"],
+    tip:"蒸够时间是关键，1.5 小时起步，肉才会颤。"},
+  "红烧肘子":{ing:["猪肘 1 只","冰糖 30 g","生抽 3 勺、老抽 1 勺","八角、桂皮、姜"],
+    steps:["肘子冷水下锅焯 5 分钟，刮净皮上杂质，擦干","炒糖色后下肘子滚匀，加香料和热水没过","小火炖 90 分钟，中途翻面，最后大火收汁浇在肘子上"],
+    tip:"炖到筷子能轻松插透即可，别炖散；收汁时用勺不断淋皮面更亮。"},
+  "四喜丸子":{ing:["猪肉末 500 g","马蹄 4 个","鸡蛋 1 个、淀粉 2 勺","生抽、葱姜水"],
+    steps:["肉末加葱姜水顺一个方向搅上劲，加蛋液、淀粉、马蹄碎拌匀","手蘸水团成 4 个大丸子，六成油温炸至定型金黄","加生抽、糖、热水，小火炖 30 分钟，勾薄芡浇汁"],
+    tip:"搅打上劲丸子才不散；炸只是定型，熟靠后面炖。"},
+  "白切鸡":{ing:["三黄鸡 1 只","姜、葱","盐、香油","冰水一盆"],
+    steps:["整鸡冷水下锅，水开转小火浸 25 分钟（保持水面微沸）","捞出立刻放冰水浸 10 分钟，皮才脆爽","斩件摆盘，姜葱末加盐用热油激香，淋上或蘸食"],
+    tip:"小火浸不要大滚，肉才嫩；冰水这一步决定皮的口感。"},
+  "酸汤鱼":{ing:["草鱼 1 条","酸汤料/番茄 2 个","小米辣、木姜子油","豆芽垫底"],
+    steps:["鱼去骨片成薄片，鱼骨鱼头煎香","酸汤炒香加水烧开，下鱼骨煮 10 分钟出味","豆芽垫碗，鱼片下锅烫 40 秒连汤倒入，淋木姜子油"],
+    tip:"鱼片最后烫，40 秒足够，久了就柴。"},
+  "水煮鱼":{ing:["草鱼 1 条","豆芽 300 g","豆瓣酱 2 勺、干辣椒、花椒","蛋清 1 个、淀粉"],
+    steps:["鱼片用盐、蛋清、淀粉抓匀腌 15 分钟","豆芽炒断生垫碗底；豆瓣酱炒出红油，加水烧开","鱼片逐片下锅煮 40 秒连汤倒入碗中，撒辣椒花椒，浇滚油"],
+    tip:"浇油要冒烟，香味全靠这一下激出来。"},
+  "剁椒鱼头":{ing:["胖头鱼头 1 个","剁椒 5 勺","蒜末、姜","蒸鱼豉油 2 勺"],
+    steps:["鱼头从中间劈开摊平，抹料酒和盐，腌 10 分钟","铺满剁椒和蒜末，水开后大火蒸 12 分钟","倒掉多余汤汁，淋豉油、撒葱花，浇热油"],
+    tip:"蒸出的汤水一定要倒掉，不然一股腥味。"},
+  "宫保鸡丁":{ing:["鸡胸肉 400 g","花生米 80 g","干辣椒、花椒","糖醋汁（醋 2 勺、糖 1.5 勺、生抽 1 勺、淀粉）"],
+    steps:["鸡丁用生抽、淀粉腌 10 分钟；花生米小火炸香放凉","热锅冷油下干辣椒花椒，随即下鸡丁大火滑散","倒糖醋汁快速翻匀，起锅前放花生米"],
+    tip:"花生米最后放，早了就软了。"},
+  "麻婆豆腐":{ing:["嫩豆腐 1 盒","牛肉末 100 g","豆瓣酱 2 勺","花椒粉、蒜苗"],
+    steps:["豆腐切 2 cm 方块，淡盐水浸 5 分钟去豆腥","炒香牛肉末和豆瓣酱出红油，加水烧开","下豆腐小火煮 5 分钟，分两次勾芡，撒花椒粉和蒜苗"],
+    tip:"勾芡分两次，汤汁才挂得住豆腐。"},
+  "番茄炒蛋":{ing:["番茄 3 个","鸡蛋 4 个","糖 1 小勺","葱花"],
+    steps:["鸡蛋加少许盐打散，热油下锅炒至半凝固盛出","番茄切块下锅炒出汁，加糖和盐","倒回鸡蛋翻匀，撒葱花出锅"],
+    tip:"糖是提鲜不是提甜，一小勺就够。"},
+  "蒜蓉西兰花":{ing:["西兰花 1 颗","蒜末 3 勺","盐、蚝油"],
+    steps:["西兰花掰小朵，淡盐水泡 10 分钟洗净","沸水加盐和几滴油，焯 60 秒捞出过凉","热油爆香蒜末，下西兰花大火翻炒，加盐和蚝油出锅"],
+    tip:"焯水加油，颜色才翠绿；全程不超过 3 分钟。"},
+  "上汤娃娃菜":{ing:["娃娃菜 2 颗","皮蛋 1 个、咸蛋 1 个","蒜末、高汤或清水","枸杞少许"],
+    steps:["娃娃菜纵向切四瓣，沸水焯 30 秒摆盘","蒜末炒香，加高汤、皮蛋咸蛋丁煮开","浇在娃娃菜上，蒸 5 分钟或小火煨 3 分钟"],
+    tip:"皮蛋咸蛋先炒再煮，汤才白才鲜。"},
+  "松仁玉米":{ing:["甜玉米粒 400 g","松仁 50 g","青豆、胡萝卜丁","糖、盐"],
+    steps:["松仁小火干炒至微黄盛出（别炒过）","玉米粒和配丁焯水 1 分钟","热油下锅翻炒，加糖盐，起锅前拌入松仁"],
+    tip:"松仁最后放，保持脆感。"},
+  "五彩大拌菜":{ing:["生菜、紫甘蓝、黄瓜","小番茄、玉米粒","油醋汁（香醋 2 勺、橄榄油 1 勺、糖半勺、盐）","香菜可选"],
+    steps:["所有蔬菜洗净，冰水浸 10 分钟更脆","手撕或切丝，沥干水分","临上桌淋油醋汁拌匀，撒香菜"],
+    tip:"汁一定最后淋，早了会出水塌掉。"},
+  "韭菜猪肉饺子":{ing:["饺子皮 500 g","猪肉馅 400 g","韭菜 300 g","生抽、姜末、香油"],
+    steps:["肉馅加姜末、生抽、盐，顺一个方向搅上劲，分次加少量水","韭菜切碎先用香油拌一遍锁水，再与肉馅混合","包好后水开下锅，点两次凉水，浮起即熟"],
+    tip:"韭菜先拌油再拌肉，不出水。"},
+  "番茄蛋汤":{ing:["番茄 2 个","鸡蛋 2 个","葱花、香油","盐、白胡椒"],
+    steps:["番茄去皮切块，炒出汁水","加开水煮 3 分钟","关小火淋蛋液，等 10 秒再推散，调盐和白胡椒，撒葱花滴香油"],
+    tip:"蛋液要在汤微沸时绕圈淋，蛋花才成片。"},
+  "玉米排骨汤":{ing:["猪肋排 600 g","甜玉米 2 根","姜片、枸杞","盐"],
+    steps:["排骨冷水下锅焯净血沫，捞出冲洗","加姜片和足量清水，大火烧开转小火 40 分钟","下玉米段再煮 20 分钟，出锅前调盐，撒枸杞"],
+    tip:"中途别加冷水，汤才清甜不腥。"},
+  "八宝饭":{ing:["糯米 300 g","红豆沙 150 g","红枣、桂圆、葡萄干","猪油 1 勺、糖"],
+    steps:["糯米提前泡 4 小时，蒸 25 分钟至熟，趁热拌糖和猪油","碗底铺果干，铺一层糯米压实，中间放豆沙，再盖糯米","上锅蒸 30 分钟，倒扣脱模，可淋桂花糖水"],
+    tip:"碗底垫一层保鲜膜，脱模才完整。"}
+};
+const RCP_GENERIC = {
+  "拌":{steps:["主料洗净切好，需要焯水的沸水下锅断生，捞出过凉水","控干水分，加蒜末、生抽、香醋、香油和少许糖","拌匀尝咸淡，冷藏 10 分钟更入味"],tip:"拌菜提前 10 分钟做，味道才进得去；出水多的先杀水。"},
+  "炒":{steps:["主料切成入口大小；肉先用生抽和淀粉抓匀腌 10 分钟","热锅冷油，姜蒜末爆香","大火下主料快炒至断生，沿锅边淋料酒，调味翻匀出锅"],tip:"锅要够热、菜要够干，才炒得出锅气。"},
+  "烧":{steps:["主料擦干水分，热锅煎至两面微黄定型","下葱姜、生抽、老抽和糖炒上色，加热水至没过一半","大火烧开转中小火 20 分钟，收汁到能挂勺"],tip:"一定加热水，冷水会让肉紧缩发柴。"},
+  "焖":{steps:["主料煎香定型","加葱姜、料酒、生抽，倒热水没过食材","盖盖小火焖 30 分钟，开盖大火收汁"],tip:"焖的时间宁长不短，收汁时勤翻防糊。"},
+  "炖":{steps:["主料冷水下锅焯去血沫，捞出冲净","换清水加葱姜，大火烧开转小火炖 40 分钟","出锅前 10 分钟放盐，撒葱花"],tip:"盐最后放，肉才容易烂。"},
+  "煮":{steps:["主料处理干净，切成适口大小","水或高汤烧开，下主料煮至熟透","调味后连汤装碗，撒葱花或香菜"],tip:"汤类最后调咸淡，早放盐会让食材发紧。"},
+  "蒸":{steps:["主料处理干净，抹薄盐，铺姜片葱段","水大开后上锅，大火蒸 8–12 分钟（鱼按每 500 g 约 6 分钟）","出锅倒掉盘中汤水，铺新葱丝，浇热油、淋豉油"],tip:"蒸菜怕的就是蒸过头，到点立刻出锅。"},
+  "炸":{steps:["主料切块，用盐、料酒、胡椒腌 15 分钟","裹蛋液和淀粉，油温六成热下锅炸至定型","升高油温复炸 30 秒逼出油分，控油装盘"],tip:"复炸那 30 秒决定脆不脆。"},
+  "卤":{steps:["主料焯水去腥，冲净备用","卤水（生抽、老抽、冰糖、八角、桂皮、香叶）烧开","下主料小火卤 40 分钟，关火浸泡 1 小时更入味"],tip:"卤味靠泡不靠煮，关火后别急着捞。"},
+  "浸":{steps:["主料处理干净，沸水断生后过冰水保持脆感","调浸泡汁：生抽、糖、蒜片、小米辣","冷藏浸泡 2 小时以上，隔夜更入味"],tip:"冰水这一下，口感差一倍。"},
+  "腌":{steps:["主料处理干净，沸水断生后过冰水","调泡汁：米醋、糖、盐、小米辣、蒜片","冷藏浸泡 4 小时以上，隔夜更入味"],tip:"玻璃或陶瓷容器最合适，别用铁器。"},
+  "灼":{steps:["主料洗净，大块的改刀","水沸加姜葱和料酒，下主料灼 1–2 分钟","捞出过冰水装盘，配豉油或蒜蓉酱"],tip:"水要多、火要大，灼出来才脆嫩。"},
+  "煸":{steps:["主料切条，先干锅煸去水汽","下油和姜蒜炒香","加调味料翻炒至干香，出锅前撒葱花"],tip:"先干煸出水，成品才香不水。"},
+  "生":{steps:["食材冰镇后切成均匀薄片","盘底垫冰或萝卜丝，摆盘","配酱油芥末，现切现吃"],tip:"生食只买可生食级，切好尽快吃。"}
+};
+
 const EXTRA_CAP = {staple:2, soup:1, sweet:1};
 
 /* =========================================================
@@ -914,6 +1036,8 @@ const view = document.getElementById("view");
 const foot = document.getElementById("foot");
 const bars = document.getElementById("bars");
 const back = document.getElementById("back");
+const rcpWrap = document.getElementById("rcpWrap");
+const rcp = document.getElementById("rcp");
 const libWrap = document.getElementById("libWrap");
 const libList = document.getElementById("libList");
 const libTabs = document.getElementById("libTabs");
@@ -1216,11 +1340,11 @@ function render(){
         ${ext.length ? `
         <div class="sec-h"><b>另加</b><i>${ext.length}</i><em>不计入 ${total} 道菜</em></div>
         ${ext.map((d,i) => `
-          <div class="dish extra">
+          <div class="dish extra" data-act="recipe" data-n="${d.n}">
             <div class="d-idx">+${i + 1}</div>
             <div class="d-main">
               <div class="d-name">${d.n}<span class="d-cs">${EXTRA_CAT[d.cat]}</span></div>
-              <div class="d-meta"><span>${d.mt}</span><span>约 ${extraQtyText(d)}</span>${d.sym ? `<span>🧧 ${d.sym}</span>` : ""}</div>
+              <div class="d-meta"><span>${d.mt}</span><span>约 ${extraQtyText(d)}</span>${d.sym ? `<span>🧧 ${d.sym}</span>` : ""}<span class="d-rcp">菜谱 ›</span></div>
             </div>
             <div class="d-acts"><button class="mini" data-act="dropExtra" data-n="${d.n}">去掉</button></div>
           </div>`).join("")}
@@ -1269,11 +1393,11 @@ function dishHTML(d, i, group){
   const idx = String(i + 1).padStart(2, "0");
   const locked = state.locked.includes(d.n);
   return `
-  <div class="dish ${locked ? "locked" : ""}">
+  <div class="dish ${locked ? "locked" : ""}" data-act="recipe" data-n="${d.n}">
     <div class="d-idx">${idx}</div>
     <div class="d-main">
       <div class="d-name">${d.n}<span class="d-cs">${d.cs}</span></div>
-      <div class="d-meta"><span>${d.mt}</span><span>${d.cg}</span><span>${d.f.join("·")}</span></div>
+      <div class="d-meta"><span>${d.mt}</span><span>${d.cg}</span><span>${d.f.join("·")}</span><span class="d-rcp">菜谱 ›</span></div>
       ${state.scene === "年夜饭" && !locked
         ? `<div class="d-sym">🧧 ${symOf(d)}</div>`
         : `<div class="d-why">${locked ? "已锁定 · 不会被换掉" : whyText(d)}</div>`}
@@ -1389,6 +1513,10 @@ document.addEventListener("click", e => {
   else if (act === "avoid") { cycleAvoid(v); cleanExtras(); render(); }
   else if (act === "avoidClear"){ state.avoid = {}; cleanExtras(); render(); }
   else if (act === "avoidMore"){ state.avoidMore = !state.avoidMore; render(); }
+  else if (act === "recipe"){ openRecipe(el.dataset.n); }
+  else if (act === "closeRcp"){ closeRecipe(); }
+  else if (act === "lockRcp"){ toggleLock(el.dataset.n); openRecipe(el.dataset.n); }
+  else if (act === "libLock"){ toggleLock(el.dataset.n); renderLib(); }
   else if (act === "openLib"){ openLib(); }
   else if (act === "closeLib"){ closeLib(); }
   else if (act === "libTab"){ libState.tab = el.dataset.v; renderLib(); }
@@ -1419,6 +1547,7 @@ back.addEventListener("click", () => {
   render();
 });
 sheetWrap.addEventListener("click", e => { if (e.target === sheetWrap) closeSheet(); });
+rcpWrap.addEventListener("click", e => { if (e.target === rcpWrap) closeRecipe(); });
 
 function cleanExtras(){
   state.extras = state.extras.filter(n => { const d = extraById(n); return d && !hardAvoid(d); });
@@ -1474,6 +1603,63 @@ function openSwap(group, name){
 function closeSheet(){ sheetWrap.classList.remove("on"); }
 
 /* =========================================================
+   菜谱弹层
+   ========================================================= */
+function recipeIng(d){
+  const parts = (d.mt || "").split(/[、\/]/).map(x => x.trim()).filter(Boolean);
+  return parts.map(k => {
+    const def = ING[k];
+    if (!def) return { n: k, t: "适量" };
+    if (def.w) return { n: k, t: (state.people >= 10 ? 2 : 1) + " " + (def.u || "只") };
+    const v = def.p * state.people * 1.1;
+    if (def.u === "个") return { n: k, t: Math.max(1, Math.round(v)) + " 个" };
+    if (v >= 1000) return { n: k, t: (v / 1000).toFixed(1) + " kg" };
+    return { n: k, t: Math.max(20, Math.round(v / 10) * 10) + " g" };
+  });
+}
+function recipeOf(d){
+  const hand = RECIPES[d.n];
+  if (hand) return { steps: hand.steps, tip: hand.tip, hand: true, ing: hand.ing };
+  const g = RCP_GENERIC[d.cg] || RCP_GENERIC["炒"];
+  return { steps: g.steps, tip: g.tip, hand: false };
+}
+function openRecipe(name){
+  const d = DISHES.find(x => x.n === name) || EXTRAS.find(x => x.n === name);
+  if (!d) return;
+  const r = recipeOf(d);
+  const isExtra = !!EXTRA_CAT[d.cat];
+  const head = isExtra
+    ? `${EXTRA_CAT[d.cat]} · 约 ${extraQtyText(d)}`
+    : `${d.cs} · ${d.cg} · 约 ${d.tm} 分钟${d.sym ? " · " + d.sym : ""}`;
+  const ingList = r.ing
+    ? r.ing.map(x => `<span>${x}</span>`).join("")
+    : recipeIng(d).map(x => `<span>${x.n}<b>${x.t}</b></span>`).join("");
+  const locked = state.locked.includes(d.n);
+  rcp.innerHTML = `
+    <div class="rcp-h">
+      <div>
+        <div class="rcp-t">${d.n}</div>
+        <div class="rcp-s">${head}</div>
+      </div>
+      <div class="rcp-x" data-act="closeRcp">✕</div>
+    </div>
+    <div class="rcp-b">
+      <div class="rcp-k">用料 · 按 ${state.people} 人</div>
+      <div class="rcp-ing">${ingList}</div>
+      <div class="rcp-k">做法</div>
+      <ol class="rcp-steps">${r.steps.map(x => `<li>${x}</li>`).join("")}</ol>
+      <div class="rcp-tip">💡 ${r.tip}</div>
+      ${r.hand ? "" : `<div class="rcp-note">这道菜用的是通用做法，口味和火候按你家的习惯微调就行。</div>`}
+    </div>
+    <div class="rcp-f">
+      <button class="btn ${locked ? "ghost" : ""}" data-act="lockRcp" data-n="${d.n}">${locked ? "已锁在这桌 · 点一下解锁" : "锁进这一桌"}</button>
+    </div>`;
+  rcpWrap.classList.add("on");
+  rcp.querySelector(".rcp-b").scrollTop = 0;
+}
+function closeRecipe(){ rcpWrap.classList.remove("on"); }
+
+/* =========================================================
    菜库：全部菜品一览
    ========================================================= */
 function libAll(){
@@ -1519,8 +1705,10 @@ function renderLib(){
     const hits = AVOIDS.filter(a => a.k !== "nocold" && (d.al || []).includes(a.k)).map(a => a.l);
     const cut = hardAvoid(d);
     return `
-    <div class="lib-item ${cut ? "dim" : ""}">
-      <div class="lib-n">${d.n}<em>${x.cat}</em>${cut ? `<em>已按忌口剔除</em>` : ""}</div>
+    <div class="lib-item ${cut ? "dim" : ""}" data-act="recipe" data-n="${d.n}">
+      <div class="lib-n">${d.n}<em>${x.cat}</em>${cut ? `<em>已按忌口剔除</em>` : ""}
+        <div class="lib-ops"><button class="mini" data-act="recipe" data-n="${d.n}">菜谱</button><button class="mini ${state.locked.includes(d.n) ? "on" : ""}" data-act="libLock" data-n="${d.n}">${state.locked.includes(d.n) ? "已锁" : "锁"}</button></div>
+      </div>
       <div class="lib-m">
         ${x.extra ? `${EXTRA_CAT[d.cat]} · 约 ${extraQtyText(d)}` : `${d.cs} · ${d.cg} · ${d.tm} 分钟 · ${d.f.join("·")}`}
         <br>主料：${d.mt}${hits.length ? hits.map(h => `<span class="lib-hit">${h}</span>`).join("") : ""}
