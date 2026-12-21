@@ -274,27 +274,30 @@ const SEASON = (function(){ const m = new Date().getMonth() + 1;
 
 const DISHES = [
   /* ---------- 凉菜 ---------- */
-  {n:"口水鸡",cs:"川菜",f:["香辣","麻辣"],mt:"鸡肉",ty:"cold",cg:"拌",al:["spicy","nut","aromatics"],sc:["日常","节日","纪念日"],tm:25},
+  {n:"口水鸡",cs:"川菜",f:["香辣","麻辣"],mt:"鸡肉",ty:"cold",cg:"拌",al:["spicy","nut","aromatics","cilantro"],sc:["日常","节日","纪念日"],tm:25},
   {n:"拍黄瓜",cs:"家常菜",f:["清淡","蒜香"],mt:"黄瓜",ty:"cold",cg:"拌",al:["aromatics"],sc:["日常","节日","纪念日"],tm:8},
-  {n:"夫妻肺片",cs:"川菜",f:["麻辣","香辣"],mt:"牛肉",ty:"cold",cg:"拌",al:["spicy","redmeat","offal","nut","aromatics"],sc:["节日","纪念日"],tm:30},
+  {n:"夫妻肺片",cs:"川菜",f:["麻辣","香辣"],mt:"牛肉",ty:"cold",cg:"拌",al:["spicy","redmeat","offal","nut","aromatics","cilantro"],sc:["节日","纪念日"],tm:30},
   {n:"凉拌木耳",cs:"家常菜",f:["酸辣","清淡"],mt:"木耳",ty:"cold",cg:"拌",al:["spicy","mushroom","aromatics"],sc:["日常","节日"],tm:12},
-  {n:"皮蛋豆腐",cs:"家常菜",f:["咸鲜","清淡"],mt:"皮蛋、豆腐",ty:"cold",cg:"拌",al:["egg","soy","aromatics"],sc:["日常","节日"],tm:8},
+  {n:"皮蛋豆腐",cs:"家常菜",f:["咸鲜","清淡"],mt:"皮蛋、豆腐",ty:"cold",cg:"拌",al:["egg","soy","aromatics","century"],sc:["日常","节日"],tm:8},
+  {n:"香菜拌牛肉",cs:"川菜",f:["酸辣","咸鲜"],mt:"牛肉、香菜",ty:"cold",cg:"拌",al:["redmeat","spicy","cilantro"],sc:["日常","节日","纪念日"],tm:15},
+  {n:"凉拌折耳根",cs:"云贵菜",f:["酸辣"],mt:"折耳根、小米辣",ty:"cold",cg:"拌",al:["fishmint","spicy","aromatics"],sc:["日常","节日"],tm:10},
+  {n:"凉拌苦瓜",cs:"家常菜",f:["清淡"],mt:"苦瓜",ty:"cold",cg:"拌",al:["bitter","aromatics"],sc:["日常"],tm:10},
   {n:"白切鸡",cs:"粤菜",f:["咸鲜","清淡"],mt:"三黄鸡",ty:"cold",cg:"浸",al:[],sc:["节日","纪念日"],big:true,tm:45},
   {n:"卤水拼盘",cs:"粤菜",f:["酱香","咸鲜"],mt:"鸭掌、猪耳",ty:"cold",cg:"卤",al:["pork","offal","soy"],sc:["节日","纪念日"],big:true,tm:60},
   {n:"炝拌土豆丝",cs:"家常菜",f:["酸辣","清淡"],mt:"土豆",ty:"cold",cg:"拌",al:["spicy","aromatics"],sc:["日常"],tm:12},
   {n:"糟毛豆",cs:"浙菜",f:["酒香","清淡"],mt:"毛豆",ty:"cold",cg:"煮",al:[],season:"夏",sc:["日常","节日"],tm:15},
   {n:"老醋蜇头",cs:"鲁菜",f:["酸辣","清淡"],mt:"海蜇",ty:"cold",cg:"拌",al:["seafood","spicy","aromatics"],sc:["节日","纪念日"],tm:12},
-  {n:"蒜泥白肉",cs:"川菜",f:["蒜香","香辣"],mt:"五花肉",ty:"cold",cg:"拌",al:["pork","spicy","aromatics"],sc:["日常","节日"],tm:30},
+  {n:"蒜泥白肉",cs:"川菜",f:["蒜香","香辣"],mt:"五花肉",ty:"cold",cg:"拌",al:["pork","spicy","aromatics","fat"],sc:["日常","节日"],tm:30},
   {n:"凉拌海带丝",cs:"家常菜",f:["咸鲜","清淡"],mt:"海带",ty:"cold",cg:"拌",al:["aromatics"],sc:["日常"],tm:10},
   {n:"老醋花生",cs:"家常菜",f:["酸甜","咸鲜"],mt:"花生米",ty:"cold",cg:"拌",al:["nut"],sc:["日常","节日"],tm:12},
   {n:"糖醋萝卜",cs:"淮扬菜",f:["酸甜","清淡"],mt:"白萝卜",ty:"cold",cg:"腌",al:[],sc:["日常","节日"],tm:20},
   {n:"麻酱菠菜",cs:"京菜",f:["咸鲜","清淡"],mt:"菠菜",ty:"cold",cg:"拌",al:["nut"],sc:["日常","节日"],tm:10},
   {n:"泡椒凤爪",cs:"川菜",f:["酸辣","香辣"],mt:"鸡爪",ty:"cold",cg:"腌",al:["spicy","aromatics"],sc:["日常","节日"],tm:30},
-  {n:"凉拌西芹百合",cs:"淮扬菜",f:["清淡","咸鲜"],mt:"西芹、百合",ty:"cold",cg:"拌",al:[],sc:["节日","纪念日"],tm:12},
-  {n:"凉拌三丝",cs:"家常菜",f:["酸辣","清淡"],mt:"粉条、黄瓜、胡萝卜",ty:"cold",cg:"拌",al:["spicy","aromatics"],sc:["日常"],tm:14},
+  {n:"凉拌西芹百合",cs:"淮扬菜",f:["清淡","咸鲜"],mt:"西芹、百合",ty:"cold",cg:"拌",al:["celery"],sc:["节日","纪念日"],tm:12},
+  {n:"凉拌三丝",cs:"家常菜",f:["酸辣","清淡"],mt:"粉条、黄瓜、胡萝卜",ty:"cold",cg:"拌",al:["spicy","aromatics","cilantro"],sc:["日常"],tm:14},
   {n:"姜汁豇豆",cs:"川菜",f:["清淡","咸鲜"],mt:"豇豆",ty:"cold",cg:"拌",al:["aromatics"],sc:["日常"],tm:12},
   {n:"蜜汁藕",cs:"浙菜",f:["甜香","清淡"],mt:"莲藕",ty:"cold",cg:"煮",al:[],sc:["节日","纪念日"],tm:40},
-  {n:"香椿拌豆腐",cs:"京菜",f:["清淡","咸鲜"],mt:"香椿、豆腐",ty:"cold",cg:"拌",al:["soy"],season:"春",sc:["日常","节日"],tm:10},
+  {n:"香椿拌豆腐",cs:"京菜",f:["清淡","咸鲜"],mt:"香椿、豆腐",ty:"cold",cg:"拌",al:["soy","xiangchun"],season:"春",sc:["日常","节日"],tm:10},
   {n:"凉拌牛百叶",cs:"川菜",f:["麻辣","香辣"],mt:"牛百叶",ty:"cold",cg:"拌",al:["redmeat","offal","spicy","aromatics"],sc:["日常","节日"],tm:20},
   {n:"醉鸡",cs:"浙菜",f:["酒香","清淡"],mt:"三黄鸡",ty:"cold",cg:"浸",al:[],sc:["纪念日","节日"],tm:40},
   {n:"凉拌秋葵",cs:"家常菜",f:["清淡","咸鲜"],mt:"秋葵",ty:"cold",cg:"拌",al:["aromatics"],season:"夏",sc:["日常"],tm:10},
@@ -304,7 +307,7 @@ const DISHES = [
 
   /* ---------- 热菜 · 硬菜 ---------- */
   {n:"清蒸鲈鱼",cs:"粤菜",f:["咸鲜","清淡"],mt:"鲈鱼",ty:"meat",cg:"蒸",al:["seafood","aromatics"],sc:["节日","纪念日"],big:true,tm:25},
-  {n:"红烧肉",cs:"家常菜",f:["酱香","甜香"],mt:"五花肉",ty:"meat",cg:"烧",al:["pork","soy"],sc:["日常","节日","纪念日"],big:true,tm:70},
+  {n:"红烧肉",cs:"家常菜",f:["酱香","甜香"],mt:"五花肉",ty:"meat",cg:"烧",al:["pork","soy","fat"],sc:["日常","节日","纪念日"],big:true,tm:70},
   {n:"糖醋排骨",cs:"家常菜",f:["酸甜","酱香"],mt:"猪肋排",ty:"meat",cg:"烧",al:["pork"],sc:["节日","纪念日"],big:true,tm:50},
   {n:"水煮鱼",cs:"川菜",f:["麻辣","香辣"],mt:"草鱼",ty:"meat",cg:"煮",al:["spicy","seafood","aromatics"],sc:["节日","纪念日"],big:true,tm:40},
   {n:"剁椒鱼头",cs:"湘菜",f:["香辣","咸鲜"],mt:"胖头鱼头",ty:"meat",cg:"蒸",al:["spicy","seafood"],sc:["节日"],big:true,tm:30},
@@ -320,18 +323,21 @@ const DISHES = [
   {n:"新疆大盘鸡",cs:"西北菜",f:["香辣","酱香"],mt:"三黄鸡、土豆",ty:"meat",cg:"炖",al:["spicy","aromatics"],sc:["节日"],big:true,tm:50},
   {n:"辣子鸡",cs:"川菜",f:["香辣","麻辣"],mt:"鸡腿肉",ty:"meat",cg:"炸",al:["spicy","aromatics"],sc:["节日","纪念日"],big:true,tm:35},
   {n:"豉油鸡",cs:"粤菜",f:["酱香","咸鲜"],mt:"三黄鸡",ty:"meat",cg:"浸",al:["soy"],sc:["节日","纪念日"],big:true,tm:45},
-  {n:"东坡肉",cs:"浙菜",f:["酱香","甜香"],mt:"五花肉",ty:"meat",cg:"焖",al:["pork","soy"],sc:["纪念日","节日"],big:true,tm:120},
+  {n:"东坡肉",cs:"浙菜",f:["酱香","甜香"],mt:"五花肉",ty:"meat",cg:"焖",al:["pork","soy","fat"],sc:["纪念日","节日"],big:true,tm:120},
   {n:"西湖醋鱼",cs:"浙菜",f:["酸甜","清淡"],mt:"草鱼",ty:"meat",cg:"蒸",al:["seafood"],sc:["纪念日"],big:true,tm:30},
   {n:"清炖狮子头",cs:"淮扬菜",f:["咸鲜","清淡"],mt:"猪前腿肉",ty:"meat",cg:"炖",al:["pork","egg"],sc:["节日","纪念日"],big:true,tm:90},
   {n:"小炒黄牛肉",cs:"湘菜",f:["香辣","咸鲜"],mt:"黄牛肉",ty:"meat",cg:"炒",al:["redmeat","spicy","aromatics"],sc:["日常","节日"],big:true,tm:20},
   {n:"毛血旺",cs:"川菜",f:["麻辣","香辣"],mt:"鸭血、毛肚",ty:"meat",cg:"煮",al:["spicy","offal","aromatics"],sc:["节日"],big:true,tm:35},
   {n:"锅包肉",cs:"东北菜",f:["酸甜","酱香"],mt:"猪里脊",ty:"meat",cg:"炸",al:["pork"],sc:["节日","日常"],big:true,tm:35},
   {n:"小鸡炖蘑菇",cs:"东北菜",f:["咸鲜","酱香"],mt:"童子鸡、榛蘑",ty:"meat",cg:"炖",al:["mushroom"],sc:["日常","节日"],big:true,tm:60},
-  {n:"猪肉炖粉条",cs:"东北菜",f:["酱香","咸鲜"],mt:"五花肉、粉条",ty:"meat",cg:"炖",al:["pork","soy"],sc:["日常"],big:true,tm:60},
+  {n:"猪肉炖粉条",cs:"东北菜",f:["酱香","咸鲜"],mt:"五花肉、粉条",ty:"meat",cg:"炖",al:["pork","soy","fat"],sc:["日常"],big:true,tm:60},
   {n:"手抓羊肉",cs:"西北菜",f:["咸鲜","孜然"],mt:"羊排",ty:"meat",cg:"煮",al:["redmeat","aromatics"],sc:["节日","纪念日"],big:true,tm:80},
   {n:"酸汤鱼",cs:"云贵菜",f:["酸辣","香辣"],mt:"鲈鱼",ty:"meat",cg:"煮",al:["spicy","seafood"],sc:["日常","节日"],big:true,tm:35},
   {n:"汽锅鸡",cs:"云贵菜",f:["清淡","咸鲜"],mt:"乌鸡",ty:"meat",cg:"蒸",al:[],sc:["纪念日","节日"],big:true,tm:110},
-  {n:"臭鳜鱼",cs:"徽菜",f:["咸鲜","酱香"],mt:"鳜鱼",ty:"meat",cg:"烧",al:["seafood"],sc:["节日","纪念日"],big:true,tm:40},
+  {n:"臭鳜鱼",cs:"徽菜",f:["咸鲜","酱香"],mt:"鳜鱼",ty:"meat",cg:"烧",al:["seafood","ferment"],sc:["节日","纪念日"],big:true,tm:40},
+  {n:"折耳根炒腊肉",cs:"云贵菜",f:["咸鲜","香辣"],mt:"腊肉、折耳根",ty:"half",cg:"炒",al:["fishmint","pork","spicy"],sc:["日常","节日"],tm:18},
+  {n:"酸笋炒肉丝",cs:"云贵菜",f:["酸辣","咸鲜"],mt:"酸笋、猪肉丝",ty:"half",cg:"炒",al:["ferment","pork","spicy"],sc:["日常"],tm:15},
+  {n:"芹菜炒香干",cs:"家常菜",f:["咸鲜","清淡"],mt:"芹菜、香干",ty:"veg",cg:"炒",al:["celery","soy"],sc:["日常","节日"],tm:12},
   {n:"九转大肠",cs:"鲁菜",f:["酸甜","酱香"],mt:"猪大肠",ty:"meat",cg:"烧",al:["pork","offal","soy"],sc:["节日"],big:true,tm:70},
   {n:"荔枝肉",cs:"闽菜",f:["酸甜","酱香"],mt:"猪里脊",ty:"meat",cg:"炸",al:["pork"],sc:["节日"],tm:30},
   {n:"香辣蟹",cs:"川菜",f:["香辣","麻辣"],mt:"梭子蟹",ty:"meat",cg:"炒",al:["seafood","spicy","aromatics"],sc:["节日","纪念日"],big:true,tm:30},
@@ -340,16 +346,16 @@ const DISHES = [
   /* ---------- 年夜饭常客 ---------- */
   {n:"清蒸多宝鱼",cs:"粤菜",f:["咸鲜","清淡"],mt:"多宝鱼",ty:"meat",cg:"蒸",al:["seafood","aromatics"],sc:["年夜饭","节日","纪念日"],big:true,tm:25,sym:"年年有余"},
   {n:"红烧肘子",cs:"鲁菜",f:["酱香","甜香"],mt:"猪肘",ty:"meat",cg:"烧",al:["pork","soy"],sc:["年夜饭","节日"],big:true,tm:150,sym:"招财进宝"},
-  {n:"梅菜扣肉",cs:"粤菜",f:["咸鲜","酱香"],mt:"五花肉、梅干菜",ty:"meat",cg:"蒸",al:["pork","soy"],sc:["年夜饭","节日"],big:true,tm:120,sym:"富足有余"},
+  {n:"梅菜扣肉",cs:"粤菜",f:["咸鲜","酱香"],mt:"五花肉、梅干菜",ty:"meat",cg:"蒸",al:["pork","soy","fat"],sc:["年夜饭","节日"],big:true,tm:120,sym:"富足有余"},
   {n:"四喜丸子",cs:"鲁菜",f:["咸鲜","酱香"],mt:"猪肉末",ty:"meat",cg:"烧",al:["pork","egg","soy"],sc:["年夜饭","节日"],big:true,tm:60,sym:"团团圆圆"},
   {n:"蒜蓉粉丝蒸扇贝",cs:"粤菜",f:["蒜香","咸鲜"],mt:"扇贝",ty:"meat",cg:"蒸",al:["seafood","aromatics"],sc:["年夜饭","节日"],tm:20,sym:"花开富贵"},
   {n:"松仁玉米",cs:"家常菜",f:["甜香","清淡"],mt:"玉米、松仁",ty:"veg",cg:"炒",al:["nut"],sc:["年夜饭","节日"],tm:15,sym:"金玉满堂"},
-  {n:"五彩大拌菜",cs:"家常菜",f:["酸甜","清淡"],mt:"生菜、紫甘蓝、黄瓜",ty:"cold",cg:"拌",al:[],sc:["年夜饭","节日"],tm:12,sym:"生财有道"},
+  {n:"五彩大拌菜",cs:"家常菜",f:["酸甜","清淡"],mt:"生菜、紫甘蓝、黄瓜",ty:"cold",cg:"拌",al:["cilantro"],sc:["年夜饭","节日"],tm:12,sym:"生财有道"},
 
   /* ---------- 热菜 · 半荤 ---------- */
   {n:"宫保鸡丁",cs:"川菜",f:["香辣","酸甜"],mt:"鸡胸肉",ty:"half",cg:"炒",al:["spicy","nut","aromatics"],sc:["日常","节日","纪念日"],tm:20},
   {n:"鱼香肉丝",cs:"川菜",f:["酸甜","香辣"],mt:"猪里脊",ty:"half",cg:"炒",al:["pork","spicy","aromatics"],sc:["日常","节日"],tm:20},
-  {n:"回锅肉",cs:"川菜",f:["酱香","香辣"],mt:"五花肉、蒜苗",ty:"half",cg:"炒",al:["pork","spicy","soy"],sc:["日常","节日"],tm:25},
+  {n:"回锅肉",cs:"川菜",f:["酱香","香辣"],mt:"五花肉、蒜苗",ty:"half",cg:"炒",al:["pork","spicy","soy","fat"],sc:["日常","节日"],tm:25},
   {n:"麻婆豆腐",cs:"川菜",f:["麻辣","香辣"],mt:"豆腐、牛肉末",ty:"half",cg:"烧",al:["spicy","soy","redmeat"],sc:["日常"],tm:20},
   {n:"京酱肉丝",cs:"京菜",f:["酱香","咸鲜"],mt:"猪里脊",ty:"half",cg:"炒",al:["pork","soy"],sc:["日常","节日"],tm:20},
   {n:"木须肉",cs:"京菜",f:["咸鲜","清淡"],mt:"猪里脊、鸡蛋、木耳",ty:"half",cg:"炒",al:["pork","egg","mushroom"],sc:["日常"],tm:20},
@@ -361,7 +367,7 @@ const DISHES = [
   {n:"农家小炒肉",cs:"湘菜",f:["香辣","酱香"],mt:"五花肉、青椒",ty:"half",cg:"炒",al:["pork","spicy"],sc:["日常"],tm:20},
   {n:"腊味合蒸",cs:"湘菜",f:["咸鲜","香辣"],mt:"腊肉、腊肠",ty:"half",cg:"蒸",al:["pork","spicy"],sc:["节日"],tm:35},
   {n:"干煸四季豆",cs:"川菜",f:["香辣","咸鲜"],mt:"四季豆、猪肉末",ty:"half",cg:"煸",al:["spicy","pork"],sc:["日常","节日"],tm:22},
-  {n:"上汤娃娃菜",cs:"家常菜",f:["清淡","咸鲜"],mt:"娃娃菜、皮蛋",ty:"half",cg:"煮",al:["egg","pork"],sc:["日常","节日"],tm:18},
+  {n:"上汤娃娃菜",cs:"家常菜",f:["清淡","咸鲜"],mt:"娃娃菜、皮蛋",ty:"half",cg:"煮",al:["egg","pork","century"],sc:["日常","节日"],tm:18},
   {n:"家常豆腐",cs:"家常菜",f:["咸鲜","香辣"],mt:"豆腐、肉片",ty:"half",cg:"烧",al:["soy","pork","spicy"],sc:["日常"],tm:20},
   {n:"虾仁滑蛋",cs:"粤菜",f:["清淡","咸鲜"],mt:"虾仁、鸡蛋",ty:"half",cg:"炒",al:["seafood","egg"],sc:["日常","纪念日"],tm:12},
   {n:"咸蛋黄焗南瓜",cs:"家常菜",f:["甜香","咸鲜"],mt:"南瓜、咸蛋黄",ty:"half",cg:"炸",al:["egg"],sc:["节日","纪念日"],tm:22},
@@ -388,17 +394,28 @@ const DISHES = [
 
 /* 忌口：点一次「少来」(降权)，点两次「不吃」(剔除) */
 const AVOIDS = [
-  {k:"spicy",l:"辣",d:"辣椒花椒"},
-  {k:"seafood",l:"海鲜河鲜",d:"鱼虾贝"},
-  {k:"redmeat",l:"牛羊肉",d:""},
-  {k:"pork",l:"猪肉",d:""},
-  {k:"offal",l:"内脏血制品",d:""},
-  {k:"nut",l:"花生坚果",d:"含芝麻"},
-  {k:"aromatics",l:"葱姜蒜",d:"重辛香"},
-  {k:"mushroom",l:"菌菇",d:""},
-  {k:"soy",l:"豆制品",d:""},
-  {k:"egg",l:"蛋类",d:""},
-  {k:"nocold",l:"不吃凉菜",d:"名额给热菜"}
+  /* 常见忌口 */
+  {k:"spicy",l:"辣",d:"辣椒花椒",g:"common"},
+  {k:"seafood",l:"海鲜河鲜",d:"鱼虾贝",g:"common"},
+  {k:"redmeat",l:"牛羊肉",d:"",g:"common"},
+  {k:"pork",l:"猪肉",d:"",g:"common"},
+  {k:"offal",l:"内脏血制品",d:"",g:"common"},
+  {k:"nut",l:"花生坚果",d:"含芝麻",g:"common"},
+  {k:"aromatics",l:"葱姜蒜",d:"重辛香",g:"common"},
+  {k:"mushroom",l:"菌菇",d:"",g:"common"},
+  {k:"soy",l:"豆制品",d:"",g:"common"},
+  {k:"egg",l:"蛋类",d:"",g:"common"},
+  {k:"nocold",l:"不吃凉菜",d:"名额给热菜",g:"common"},
+  /* 爱憎分明：有人馋到不行，有人一口不碰 */
+  {k:"cilantro",l:"香菜",d:"爱憎分明",g:"odd"},
+  {k:"fishmint",l:"折耳根",d:"鱼腥草",g:"odd"},
+  {k:"xiangchun",l:"香椿",d:"冲鼻",g:"odd"},
+  {k:"celery",l:"芹菜",d:"气味冲",g:"odd"},
+  {k:"bitter",l:"苦瓜",d:"苦味",g:"odd"},
+  {k:"century",l:"皮蛋",d:"碱味",g:"odd"},
+  {k:"fat",l:"肥肉五花",d:"太油",g:"odd"},
+  {k:"ferment",l:"臭豆腐酸笋",d:"发酵味",g:"odd"},
+  {k:"durian",l:"榴莲",d:"气味霸道",g:"odd"}
 ];
 
 const FLAVORS = ["香辣","麻辣","咸鲜","酸甜","酱香","清淡","蒜香","酸辣","孜然","甜香"];
@@ -464,6 +481,7 @@ const EXTRAS = [
   {n:"桂花糖藕",cat:"sweet",mt:"莲藕、糯米",f:["甜香"],al:[],sc:["节日","纪念日","年夜饭"],sym:"路路通",unit:"份",per:0.5},
   {n:"银耳雪梨羹",cat:"sweet",mt:"银耳、雪梨",f:["甜香","清淡"],al:[],sc:["日常","节日"],unit:"碗",per:0.8},
   {n:"酒酿圆子",cat:"sweet",mt:"酒酿、小圆子",f:["甜香","酒香"],al:[],sc:["节日","年夜饭","纪念日"],sym:"团团圆圆",unit:"碗",per:0.8},
+  {n:"榴莲班戟",cat:"sweet",mt:"榴莲、奶油、面粉",f:["甜香"],al:["durian"],sc:["日常","节日","纪念日"],unit:"份",per:0.6},
   {n:"双皮奶",cat:"sweet",mt:"牛奶、鸡蛋",f:["甜香"],al:["egg"],sc:["日常","纪念日"],unit:"碗",per:0.8},
   {n:"杨枝甘露",cat:"sweet",mt:"芒果、西柚、椰浆",f:["甜香"],al:[],sc:["纪念日","日常"],unit:"碗",per:0.8},
   {n:"冰糖炖雪梨",cat:"sweet",mt:"雪梨",f:["甜香"],al:[],sc:["日常"],unit:"碗",per:0.8},
@@ -629,16 +647,32 @@ function scoreOf(d, used){
   });
   return s;
 }
+/* 主料里有辨识度的食材（折耳根、香椿、苦瓜这类），同桌上过一次就不再上第二次 */
+const FOOD_KEYS = ["折耳根","香椿","苦瓜","酸笋","榴莲","皮蛋","香菜","大肠","肥肠","腰花","鸭血","猪肝","牛百叶","韭菜","芹菜","秋葵","木耳","茄子","莲藕","冬瓜","娃娃菜","西兰花","花菜","四季豆","豆芽","金针菇","南瓜","玉米","山药","丝瓜","香菇","菌菇"];
+function ingKeys(d){
+  const mt = d.mt || "";
+  return FOOD_KEYS.filter(k => mt.indexOf(k) >= 0);
+}
+function ingKeys(d){
+  const txt = d.n + "、" + (d.mt || "");
+  return FOOD_KEYS.filter(k => txt.indexOf(k) >= 0);
+}
 function pickFrom(pool, count, used){
   const picked = [];
   /* 同一桌尽量不出现两道德同一主料组的荤菜 */
   const dupProtein = d => ANIMAL.includes(grp(d)) && used.some(u => grp(u) === grp(d));
+  /* 同一主料（如两道都用折耳根）也不重复上 */
+  const dupIng = d => {
+    const ks = ingKeys(d);
+    return used.some(u => ingKeys(u).some(k => ks.includes(k)));
+  };
   for (let i = 0; i < count; i++) {
     let best = null, bestS = -1e9;
     const scan = skipDup => {
       pool.forEach(d => {
         if (used.some(u => u.n === d.n)) return;
         if (skipDup && dupProtein(d)) return;
+        if (skipDup && dupIng(d)) return;
         const s = scoreOf(d, used);
         if (s > bestS) { bestS = s; best = d; }
       });
@@ -965,19 +999,29 @@ function render(){
       <div class="fade">
         <div class="title">有没有<em>忌口</em></div>
         <p class="desc">点一次「少来」只降权，点两次「不吃」直接剔除——过敏请点两次。</p>
-        <div class="chips">
-          ${AVOIDS.map(a => {
-            const lv = s.avoid[a.k] || 0;
-            const cls = lv === 2 ? "hard" : (lv === 1 ? "soft" : "");
-            return `<div class="chip ${cls}" data-act="avoid" data-v="${a.k}">${a.l}${a.d ? `<span class="cnt">${a.d}</span>` : ""}</div>`;
-          }).join("")}
-        </div>
+        ${["common","odd"].map(g => {
+          const list = AVOIDS.filter(a => a.g === g);
+          const hd = g === "common"
+            ? `<b>常见忌口</b><span>过敏、宗教、健康原因</span>`
+            : `<b>有争议的</b><span>有人馋到不行，有人一口不碰</span>`;
+          return `
+          <div class="sect">
+            <div class="sect-h">${hd}</div>
+            <div class="chips">
+              ${list.map(a => {
+                const lv = s.avoid[a.k] || 0;
+                const cls = lv === 2 ? "hard" : (lv === 1 ? "soft" : "");
+                return `<div class="chip ${cls}" data-act="avoid" data-v="${a.k}">${a.l}${a.d ? `<span class="cnt">${a.d}</span>` : ""}</div>`;
+              }).join("")}
+            </div>
+          </div>`;
+        }).join("")}
         <div class="stats" style="margin-top:16px">
           <div><b>${left}</b><span>仍可选</span></div>
           <div><b>${cut}</b><span>已剔除</span></div>
           <div><b>${soft}</b><span>已降权</span></div>
         </div>
-        <div class="note">「不吃凉菜」会把凉菜名额自动并进热菜，总菜量不变。剔除按食材整道判断，不会漏配菜。</div>
+        <div class="note">「不吃凉菜」会把凉菜名额自动并进热菜，总菜量不变。剔除按食材整道判断，不会漏配菜——比如不碰香菜，口水鸡、凉拌三丝这类整道都会换掉。</div>
       </div>`;
     cta = `<button class="btn ghost" data-act="avoidClear">清空</button><button class="btn" data-act="next">下一步 · 风味</button>`;
   }
